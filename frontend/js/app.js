@@ -5,9 +5,12 @@
 
 'use strict';
 
-// Cambiar esta URL por la de tu backend desplegado en Railway/Render.
-// Ejemplo: 'https://lana-lino-api.up.railway.app/api'
-const API_BASE = 'http://localhost:4000/api';
+// En local usa localhost; publicado usa API_PROD.
+// Cambiar API_PROD por la URL real del backend desplegado (Render, etc.).
+const API_PROD = 'https://CAMBIAR-POR-TU-BACKEND.onrender.com/api';
+const API_BASE = ['localhost', '127.0.0.1', ''].includes(location.hostname)
+  ? 'http://localhost:4000/api'
+  : API_PROD;
 
 // ============================================================
 // API
@@ -2261,6 +2264,8 @@ const AuthPages = {
         const newPw = el('pf-pw').value;
         const emailVal = el('pf-email') && el('pf-email').value.trim();
         if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { Toast.show('El email no tiene un formato valido','error'); return; }
+        const empty = fields.some(([k]) => !el('pf-'+k).value.trim());
+if (empty) { Toast.show('Completa todos los campos','error'); return; }
         const data = { rol: ud.rol, password: newPw||ud.password };
         fields.forEach(([k])=>{ data[k]=el('pf-'+k) ? el('pf-'+k).value.trim() : ud[k]; });
         saveBtn.disabled = true;

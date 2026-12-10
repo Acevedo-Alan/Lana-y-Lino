@@ -1,6 +1,6 @@
 import { getConnection } from "./../database/database";
 const jwt = require ("jsonwebtoken");
-const secret = process.env.SECRET
+const secret = process.env.SECRET || process.env.secret;
 //crear usuario
 const login = async (req, res) => {
     try{

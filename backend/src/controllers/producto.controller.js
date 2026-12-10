@@ -1,5 +1,5 @@
 import { getConnection } from "./../database/database";
-const secret = process.env.secret;
+const secret = process.env.SECRET || process.env.secret;
 const jwt = require ("jsonwebtoken");
 
 const QUERY = "select p.id_producto as idProducto, p.nombre as producto, p.descripcion as descripcion, p.precio as precio, p.genero as genero, p.imagen as ulrImagen, c.id_categoria as idCategoria, c.nombre as categoria from producto p join categoria c on p.id_categoria = c.id_categoria;";

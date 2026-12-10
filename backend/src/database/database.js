@@ -8,7 +8,8 @@ const connection = mysql.createConnection({
     port: config.port,
     database: config.database,
     user: config.user,
-    password: config.password
+    password: config.password,
+    ssl: config.ssl ? { rejectUnauthorized: true } : undefined
 });
 
 
