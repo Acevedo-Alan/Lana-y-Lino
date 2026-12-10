@@ -4,7 +4,7 @@
 |---|---|
 | Frontend (`frontend/`) | **Cloudflare Pages** |
 | Backend (`backend/`, Node + Express) | **Render** — Web Service Free |
-| Base de datos MySQL | **TiDB Cloud Serverless** (o Aiven Free) |
+| Base de datos MySQL | **Aiven for MySQL** — plan Free |
 
 > ¿Por qué el backend no va en Cloudflare? Cloudflare Workers no ejecuta un servidor Express
 > con `promise-mysql` (conexión TCP a MySQL) sin reescribir buena parte del backend.
@@ -14,18 +14,99 @@ Orden recomendado: **1. Base de datos → 2. Backend → 3. Frontend.**
 
 ---
 
-## 1. Base de datos — TiDB Cloud Serverless
+## 1. Base de datos — Aiven for MySQL (Free)
 
-1. Crear cuenta en <https://tidbcloud.com> (no pide tarjeta).
-2. **Create Cluster → Serverless** → elegir la región más cercana.
-3. En el cluster: **Connect** → anotar `HOST`, `PORT` (4000), `USER` y generar la **password**.
-4. Conectarse con **MySQL Workbench** usando esos datos
-   (en la pestaña *SSL* poner *Use SSL: Require*).
-5. Ejecutar, en este orden:
-   - `backend/Scripts/lanaylino.sql`
-   - `backend/Scripts/scriptTablaCarrito.sql`
-   - `frontend/seed-productos.sql`
-6. Verificar: `SELECT COUNT(*) FROM productos;` (o el nombre de la tabla que corresponda).
+> ¿Por qué Aiven y no TiDB? `lanaylino.sql` es un export de phpMyAdmin que agrega el
+> `AUTO_INCREMENT` con `ALTER TABLE ... MODIFY` después de crear las tablas. TiDB no soporta eso.
+> Aiven es MySQL 8 real y corre los scripts tal cual.
+
+### 1.1 Crear la cuenta y el servicio
+
+1. Ir a <https://console.aiven.io/signup> y registrarse (con Google o GitHub). No pide tarjeta.
+2. Si pregunta por organización/proyecto, dejar los nombres que propone.
+3. **Create service → MySQL**.
+4. **Service tier / Plan:** elegir **Free**.
+5. **Cloud / Region:** la que ofrezca el plan Free (las opciones son limitadas; cualquiera sirve).
+6. **Service name:** por ejemplo `lanaylino-db` → **Create service**.
+7. Esperar unos minutos hasta que el estado pase de *Rebuilding* a **Running** (punto verde).
+
+### 1.2 Desactivar "require primary key" (obligatorio)
+
+Aiven trae activada la opción `sql_require_primary_key`, que **rechaza crear tablas sin clave
+primaria**. `lanaylino.sql` crea las tablas primero y les agrega la PK después, así que hay que apagarla:
+
+1. En el servicio: **Service settings → Advanced configuration → Configure** (o *Add configuration options*).
+2. Buscar `mysql.sql_require_primary_key` → ponerlo en **off / false** → **Save**.
+3. Esperar a que el servicio vuelva a **Running**.
+
+### 1.3 Anotar los datos de conexión
+
+En **Overview → Connection information** están:
+
+| Dato | Ejemplo | Se usa en |
+|---|---|---|
+| Host | `lanaylino-db-xxxx.aivencloud.com` | `HOST` |
+| Port | `12345` | `DB_PORT` |
+| User | `avnadmin` | `DB_USER` |
+| Password | (botón del ojo para verla) | `DB_PASSWORD` |
+| Database | `defaultdb` | (vamos a crear `lanaylino`) |
+| CA certificate | botón **Download** → `ca.pem` | `DB_CA_CERT` y Workbench |
+
+Descargar el **`ca.pem`** y guardarlo en un lugar fijo, por ejemplo `Documentos\aiven\ca.pem`.
+**No subirlo al repo ni compartir la password.**
+
+### 1.4 Conectarse con MySQL Workbench
+
+1. Abrir MySQL Workbench → **Database → Manage Connections… → New**.
+2. Pestaña **Parameters:**
+   - **Connection Name:** `Aiven Lana y Lino`
+   - **Hostname:** el Host de Aiven
+   - **Port:** el Port de Aiven (¡no es 3306!)
+   - **Username:** `avnadmin`
+   - **Password → Store in Vault…** → pegar la password
+3. Pestaña **SSL:**
+   - **Use SSL:** `Require and Verify CA`
+   - **SSL CA File:** elegir el `ca.pem` descargado
+4. **Test Connection** → debe decir *Successfully made the MySQL connection* → **Close** y abrir la conexión.
+
+### 1.5 Crear la base y cargar los scripts
+
+1. En una pestaña de query ejecutar (rayo ⚡):
+   ```sql
+   CREATE DATABASE lanaylino CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+   USE lanaylino;
+   ```
+2. En el panel **Schemas** hacer clic en 🔄 y **doble clic en `lanaylino`** (queda en negrita = base activa).
+   Esto es importante: los scripts no dicen en qué base crear las tablas.
+3. **File → Open SQL Script…** y ejecutar cada uno con ⚡, **en este orden** y esperando que termine cada uno:
+   1. `backend/Scripts/lanaylino.sql` → tablas + datos iniciales
+   2. `backend/Scripts/scriptTablaCarrito.sql` → tabla `carrito`
+   3. `frontend/seed-productos.sql` → los 19 productos y su inventario
+4. Abajo, en **Output**, todas las filas deben tener ✔ verde. Si alguna tiene ✖ rojo, leer el mensaje
+   (ver la tabla de errores abajo).
+
+### 1.6 Verificar
+
+```sql
+USE lanaylino;
+SHOW TABLES;                       -- carrito, categoria, detalle_pedido, favorito, inventario, pedido, producto, usuario
+SELECT COUNT(*) FROM producto;     -- al menos 19
+SELECT COUNT(*) FROM categoria;    -- al menos 7
+SELECT * FROM usuario;             -- usuarios para loguearse (incluido el admin, si el dump lo trae)
+```
+
+### Errores frecuentes en este paso
+
+| Error | Solución |
+|---|---|
+| `Unable to create or change a table without a primary key` | Falta el paso 1.2. Apagar la opción, borrar la base (`DROP DATABASE lanaylino;`) y repetir 1.5. |
+| `No database selected` | No se hizo doble clic en `lanaylino` (paso 1.5.2). |
+| `Table 'categoria' already exists` | Se ejecutó el script dos veces. `DROP DATABASE lanaylino;` y repetir 1.5. |
+| Workbench no conecta / timeout | Revisar el Port (no es 3306) y que el servicio esté **Running**. |
+| Error de SSL en Workbench | Revisar que *SSL CA File* apunte al `ca.pem` correcto. |
+
+> Aiven puede apagar los servicios Free que no se usan por mucho tiempo (avisa por mail).
+> Se vuelven a encender desde la consola con **Power on**.
 
 ---
 
@@ -43,13 +124,14 @@ Orden recomendado: **1. Base de datos → 2. Backend → 3. Frontend.**
 
    | Variable | Valor |
    |---|---|
-   | `HOST` | host de TiDB |
-   | `DB_PORT` | `4000` (TiDB) o el puerto de Aiven |
+   | `HOST` | Host de Aiven |
+   | `DB_PORT` | Port de Aiven |
    | `DATABASE` | `lanaylino` |
-   | `DB_USER` | usuario de TiDB |
-   | `DB_PASSWORD` | password de TiDB |
+   | `DB_USER` | `avnadmin` |
+   | `DB_PASSWORD` | Password de Aiven |
    | `SECRET` | cualquier texto largo y aleatorio |
    | `DB_SSL` | `true` |
+   | `DB_CA_CERT` | contenido completo de `ca.pem` (abrirlo con el Bloc de notas y pegar todo, incluidas las líneas `BEGIN` / `END`) |
 
    (`PORT` no hace falta: Render lo asigna solo.)
 5. **Create Web Service** y esperar el deploy.
@@ -105,6 +187,7 @@ Requiere tener un dominio (eso sí se paga aparte).
 | Error de **Mixed Content** | `API_PROD` debe empezar con `https://`. |
 | Backend: `ER_ACCESS_DENIED` / `ECONNREFUSED` | Revisar `HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` en Render. |
 | Backend: error de SSL / *insecure transport* | Falta `DB_SSL=true`. |
+| Backend: `self-signed certificate in certificate chain` | Falta `DB_CA_CERT` o está incompleta. |
 | Login OK pero después "token inválido" | Falta la variable `SECRET` en Render. |
 | Build de Render falla con `babel: not found` | Usar el build command con `--include=dev`. |
 

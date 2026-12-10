@@ -9,7 +9,9 @@ const connection = mysql.createConnection({
     database: config.database,
     user: config.user,
     password: config.password,
-    ssl: config.ssl ? { rejectUnauthorized: true } : undefined
+    ssl: config.ssl
+        ? (config.sslCa ? { ca: config.sslCa } : { rejectUnauthorized: true })
+        : undefined
 });
 
 

@@ -12,5 +12,7 @@ export  default{
     user: process.env.DB_USER || "",
     password: process.env.DB_PASSWORD || process.env.PASSWORD || "",
     // Bases en la nube (Aiven, TiDB) exigen SSL: poner DB_SSL=true
-    ssl: process.env.DB_SSL === "true"
+    ssl: process.env.DB_SSL === "true",
+    // Certificado CA (Aiven): pegar el contenido de ca.pem en la variable DB_CA_CERT
+    sslCa: (process.env.DB_CA_CERT || "").replace(/\\n/g, "\n")
 }
