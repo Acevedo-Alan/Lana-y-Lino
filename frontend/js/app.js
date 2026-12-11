@@ -7,7 +7,7 @@
 
 // En local usa localhost; publicado usa API_PROD.
 // Cambiar API_PROD por la URL real del backend desplegado (Render, etc.).
-const API_PROD = 'https://CAMBIAR-POR-TU-BACKEND.onrender.com/api';
+const API_PROD = 'https://lana-y-lino-api.onrender.com/api';
 const API_BASE = ['localhost', '127.0.0.1', ''].includes(location.hostname)
   ? 'http://localhost:4000/api'
   : API_PROD;
