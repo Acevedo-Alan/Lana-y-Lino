@@ -3,7 +3,9 @@ import mysql from "promise-mysql";
 
 import config from "./../config";
 
-const connection = mysql.createConnection({
+// Pool: si la base en la nube corta una conexion inactiva, el pool abre otra sola
+const connection = mysql.createPool({
+    connectionLimit: 5,
     host: config.host,
     port: config.port,
     database: config.database,

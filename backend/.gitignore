@@ -2,3 +2,4 @@ node_modules/
 
 #Ojo aca :p
 .env
+dist/
