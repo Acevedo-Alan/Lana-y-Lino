@@ -510,9 +510,9 @@ const Header = {
                   <stop offset="100%" stop-color="white" stop-opacity="0"/>
                 </linearGradient>
               </defs>
-              <path d="M11 18.5S2 13 2 7a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 7c0 6-9 11.5-9 11.5z" fill="url(#hg1)" stroke="rgba(160,0,40,0.3)" stroke-width="0.5"/>
-              <path d="M11 18.5S2 13 2 7a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 7c0 6-9 11.5-9 11.5z" fill="url(#hg2)"/>
-              <ellipse cx="8" cy="7" rx="2.5" ry="1.5" fill="white" opacity="0.4" transform="rotate(-20 8 7)"/>
+              <path d="M11 19C11 19 2 13.6 2 7.7C2 5 4.1 3 6.6 3C8.5 3 10.1 4.1 11 5.7C11.9 4.1 13.5 3 15.4 3C17.9 3 20 5 20 7.7C20 13.6 11 19 11 19Z" fill="url(#hg1)" stroke="rgba(160,0,40,0.3)" stroke-width="0.5"/>
+              <path d="M11 19C11 19 2 13.6 2 7.7C2 5 4.1 3 6.6 3C8.5 3 10.1 4.1 11 5.7C11.9 4.1 13.5 3 15.4 3C17.9 3 20 5 20 7.7C20 13.6 11 19 11 19Z" fill="url(#hg2)"/>
+              <ellipse cx="7" cy="7" rx="2.4" ry="1.4" fill="white" opacity="0.45" transform="rotate(-25 7 7)"/>
             </svg>
             <span class="badge-count" id="fav-cnt" style="display:none">0</span>
           </button>
