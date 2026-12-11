@@ -16,9 +16,10 @@ Orden recomendado: **1. Base de datos → 2. Backend → 3. Frontend.**
 
 ## 1. Base de datos — Aiven for MySQL (Free)
 
-> ¿Por qué Aiven y no TiDB? `lanaylino.sql` es un export de phpMyAdmin que agrega el
-> `AUTO_INCREMENT` con `ALTER TABLE ... MODIFY` después de crear las tablas. TiDB no soporta eso.
-> Aiven es MySQL 8 real y corre los scripts tal cual.
+> Para la nube se usa **`backend/Scripts/lanaylino-nube.sql`** en lugar de `lanaylino.sql` +
+> `scriptTablaCarrito.sql`. Es el mismo esquema, pero con las claves primarias dentro de cada
+> `CREATE TABLE`. El export original de phpMyAdmin las agrega después, y Aiven (que exige clave
+> primaria) lo rechaza. Con este script **no hace falta tocar ninguna configuración de Aiven**.
 
 ### 1.1 Crear la cuenta y el servicio
 
@@ -30,16 +31,7 @@ Orden recomendado: **1. Base de datos → 2. Backend → 3. Frontend.**
 6. **Service name:** por ejemplo `lanaylino-db` → **Create service**.
 7. Esperar unos minutos hasta que el estado pase de *Rebuilding* a **Running** (punto verde).
 
-### 1.2 Desactivar "require primary key" (obligatorio)
-
-Aiven trae activada la opción `sql_require_primary_key`, que **rechaza crear tablas sin clave
-primaria**. `lanaylino.sql` crea las tablas primero y les agrega la PK después, así que hay que apagarla:
-
-1. En el servicio: **Service settings → Advanced configuration → Configure** (o *Add configuration options*).
-2. Buscar `mysql.sql_require_primary_key` → ponerlo en **off / false** → **Save**.
-3. Esperar a que el servicio vuelva a **Running**.
-
-### 1.3 Anotar los datos de conexión
+### 1.2 Anotar los datos de conexión
 
 En **Overview → Connection information** están:
 
@@ -55,7 +47,7 @@ En **Overview → Connection information** están:
 Descargar el **`ca.pem`** y guardarlo en un lugar fijo, por ejemplo `Documentos\aiven\ca.pem`.
 **No subirlo al repo ni compartir la password.**
 
-### 1.4 Conectarse con MySQL Workbench
+### 1.3 Conectarse con MySQL Workbench
 
 1. Abrir MySQL Workbench → **Database → Manage Connections… → New**.
 2. Pestaña **Parameters:**
@@ -69,39 +61,40 @@ Descargar el **`ca.pem`** y guardarlo en un lugar fijo, por ejemplo `Documentos\
    - **SSL CA File:** elegir el `ca.pem` descargado
 4. **Test Connection** → debe decir *Successfully made the MySQL connection* → **Close** y abrir la conexión.
 
-### 1.5 Crear la base y cargar los scripts
+### 1.4 Crear las tablas y cargar los productos
 
-1. En una pestaña de query ejecutar (rayo ⚡):
-   ```sql
-   CREATE DATABASE lanaylino CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-   USE lanaylino;
-   ```
+1. **File → Open SQL Script…** → abrir `backend/Scripts/lanaylino-nube.sql` → ejecutar con el rayo ⚡.
+   Crea la base `lanaylino` y sus 8 tablas.
 2. En el panel **Schemas** hacer clic en 🔄 y **doble clic en `lanaylino`** (queda en negrita = base activa).
-   Esto es importante: los scripts no dicen en qué base crear las tablas.
-3. **File → Open SQL Script…** y ejecutar cada uno con ⚡, **en este orden** y esperando que termine cada uno:
-   1. `backend/Scripts/lanaylino.sql` → tablas + datos iniciales
-   2. `backend/Scripts/scriptTablaCarrito.sql` → tabla `carrito`
-   3. `frontend/seed-productos.sql` → los 19 productos y su inventario
-4. Abajo, en **Output**, todas las filas deben tener ✔ verde. Si alguna tiene ✖ rojo, leer el mensaje
-   (ver la tabla de errores abajo).
+3. **File → Open SQL Script…** → abrir `frontend/seed-productos.sql` → ejecutar con ⚡.
+   Carga 7 categorías, 19 productos y su inventario.
+4. Abajo, en **Output**, todas las filas deben tener ✔ verde.
 
-### 1.6 Verificar
+### 1.5 Verificar
 
 ```sql
 USE lanaylino;
-SHOW TABLES;                       -- carrito, categoria, detalle_pedido, favorito, inventario, pedido, producto, usuario
-SELECT COUNT(*) FROM producto;     -- al menos 19
-SELECT COUNT(*) FROM categoria;    -- al menos 7
-SELECT * FROM usuario;             -- usuarios para loguearse (incluido el admin, si el dump lo trae)
+SHOW TABLES;                       -- 8 tablas: carrito, categoria, detalle_pedido, favorito, inventario, pedido, producto, usuario
+SELECT COUNT(*) FROM producto;     -- 19
+SELECT COUNT(*) FROM categoria;    -- 7
+SELECT COUNT(*) FROM inventario;   -- 99
+```
+
+### 1.6 Usuario administrador
+
+La base arranca **sin usuarios**. Cuando la página esté online (paso 3), registrarse desde la web y
+después, en Workbench, darse permisos de admin:
+
+```sql
+UPDATE lanaylino.usuario SET rol = 'admin' WHERE email = 'tu-email@ejemplo.com';
 ```
 
 ### Errores frecuentes en este paso
 
 | Error | Solución |
 |---|---|
-| `Unable to create or change a table without a primary key` | Falta el paso 1.2. Apagar la opción, borrar la base (`DROP DATABASE lanaylino;`) y repetir 1.5. |
-| `No database selected` | No se hizo doble clic en `lanaylino` (paso 1.5.2). |
-| `Table 'categoria' already exists` | Se ejecutó el script dos veces. `DROP DATABASE lanaylino;` y repetir 1.5. |
+| `No database selected` | Al correr el seed no se hizo doble clic en `lanaylino` (paso 1.4.2). |
+| `Table 'categoria' already exists` | Se ejecutó el script dos veces. `DROP DATABASE lanaylino;` y repetir 1.4. |
 | Workbench no conecta / timeout | Revisar el Port (no es 3306) y que el servicio esté **Running**. |
 | Error de SSL en Workbench | Revisar que *SSL CA File* apunte al `ca.pem` correcto. |
 
