@@ -1,7 +1,9 @@
 -- ============================================================
 -- Lana & Lino — Actualizar imágenes de productos (TiDB / producción)
--- Reemplaza las URLs del seed original (dos de Unsplash ya no existen)
--- por las imágenes elegidas para la tienda. Se puede correr más de una vez.
+-- 1) Reemplaza las URLs del seed original (dos de Unsplash ya no existen)
+--    por las imágenes elegidas para la tienda.
+-- 2) Agrega los productos Sweater Retro Aero y Remera negra con su stock.
+-- Se puede correr más de una vez sin duplicar nada.
 -- ============================================================
 
 USE lanaylino;
@@ -25,5 +27,35 @@ UPDATE producto SET imagen = 'https://i.pinimg.com/736x/06/2c/d2/062cd21967f3544
 UPDATE producto SET imagen = 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=600&q=80' WHERE id_producto = 17 AND nombre = 'Sandalia Glass Strap';
 UPDATE producto SET imagen = 'https://i.pinimg.com/736x/90/ad/68/90ad68f99c5dd770fe6352ed440f4e2a.jpg' WHERE id_producto = 18 AND nombre = 'Gorra Bubble Cap';
 UPDATE producto SET imagen = 'https://i.pinimg.com/1200x/77/32/23/773223ce06a0520e12c5a579b2498330.jpg' WHERE id_producto = 19 AND nombre = 'Bolso Aero Tote';
+
+
+-- ------------------------------------------------------------
+-- Productos nuevos (cargados desde el panel de admin en local).
+-- Solo se insertan si todavía no existen.
+-- ------------------------------------------------------------
+
+INSERT INTO producto (nombre, descripcion, precio, genero, id_categoria, imagen)
+SELECT 'Sweater Retro Aero', 'Sweater blanco retro con diseño Frutiger Aero. Estética Y2K, colores vibrantes y estilo único para destacar.', 32000.00, 'unisex',
+       (SELECT id_categoria FROM categoria WHERE nombre = 'Buzos' LIMIT 1),
+       'https://i.etsystatic.com/56841488/r/il/2f2dcd/7436778500/il_1588xN.7436778500_2agz.jpg'
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM producto WHERE nombre = 'Sweater Retro Aero');
+
+INSERT INTO inventario (talle, color, stock, id_producto)
+SELECT 'S', 'Blanco', 1, p.id_producto FROM producto p
+WHERE p.nombre = 'Sweater Retro Aero'
+  AND NOT EXISTS (SELECT 1 FROM inventario i WHERE i.id_producto = p.id_producto);
+
+INSERT INTO producto (nombre, descripcion, precio, genero, id_categoria, imagen)
+SELECT 'Remera negra', 'Remera negra', 300.00, 'unisex',
+       (SELECT id_categoria FROM categoria WHERE nombre = 'Remeras' LIMIT 1),
+       'https://i.etsystatic.com/64303838/r/il/85fa3f/8130186035/il_1588xN.8130186035_2r3i.jpg'
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM producto WHERE nombre = 'Remera negra');
+
+INSERT INTO inventario (talle, color, stock, id_producto)
+SELECT 'S', 'Negro', 1, p.id_producto FROM producto p
+WHERE p.nombre = 'Remera negra'
+  AND NOT EXISTS (SELECT 1 FROM inventario i WHERE i.id_producto = p.id_producto);
 
 SELECT id_producto, nombre, imagen FROM producto ORDER BY id_producto;

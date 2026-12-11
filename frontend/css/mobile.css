@@ -265,7 +265,7 @@ img, svg, video { max-width: 100%; display: block; }
   .hero-slide                    { min-height: 155px; }
   .hero-slide .catalog-hero-content { padding: 14px 14px 36px; }
   .catalog-hero-title            { font-size: clamp(1.15rem, 7vw, 1.5rem); }
-  .catalog-hero-sub              { display: none; }
+  .catalog-hero-sub              { font-size: .72rem; margin-bottom: 0; }
 
   /* Auth */
   .auth-page  { min-height: unset; justify-content: flex-start; }
@@ -362,5 +362,21 @@ img, svg, video { max-width: 100%; display: block; }
   .hero-slide .catalog-hero-title {
     font-size: clamp(1.3rem, 6vw, 1.9rem);
     line-height: 1.15;
+  }
+}
+
+/* ── Filtros en celular: 3 selects en una fila, "Limpiar" abajo ── */
+@media (max-width: 480px) {
+  .filter-bar select {
+    flex: 1 1 0;
+    padding: 6px 4px 6px 8px;
+    font-size: .72rem;
+  }
+  .filter-bar .btn-aero,
+  .filter-bar .btn-clear {
+    flex: 1 1 100%;
+    margin-left: 0 !important; /* el botón trae margin-left:auto inline */
+    justify-content: center;
+    text-align: center;
   }
 }
