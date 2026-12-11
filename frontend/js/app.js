@@ -765,10 +765,7 @@ const Header = {
     // If header doesn't exist yet, do a full render
     if (!el('brand-link')) { this.render(); return; }
     // Sync active cat pill
-    const activeCat = (Router.params && Router.params.catName) || '';
-    document.querySelectorAll('.hcat-item').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.cat === activeCat);
-    });
+    this._syncActiveCat((Router.params && Router.params.catName) || '');
     // Update badges
     this._cartCount();
     this._favCount();
@@ -810,6 +807,16 @@ const Header = {
     this._loadingCats = false;
     if (cats.length) this._catsCache = cats;
     this._buildCatBar(cats);
+  },
+
+  // Marca como activa la categoría `cat` en la barra del header ('' = "Todo").
+  // Se llama también desde el filtro de categoría, los pills del hero y "Limpiar filtros",
+  // para que el menú nunca quede mostrando una categoría distinta a la que se ve.
+  _syncActiveCat(cat) {
+    const actual = (cat || '').toLowerCase();
+    document.querySelectorAll('.hcat-item').forEach(btn => {
+      btn.classList.toggle('active', (btn.dataset.cat || '').toLowerCase() === actual);
+    });
   },
 
   _buildCatBar(cats) {
@@ -1289,6 +1296,7 @@ const Catalog = {
 
     // Populate featured horizontal scroll with first 8 products
     this._buildFeatured(this.all.slice(0, 8));
+    this._buildHeroShowcase(this.all);
 
     // Wire featured arrows
     const ft = el('featured-track');
@@ -1334,12 +1342,7 @@ const Catalog = {
     this._initCarousel();
 
     // Sync inline header cat active state
-    const hcatInner = el('hcat-inner');
-    if (hcatInner) {
-      hcatInner.querySelectorAll('.hcat-item').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.cat === (params.catName || ''));
-      });
-    }
+    Header._syncActiveCat(params.catName || '');
 
     // Fix: clear search input when filters change manually
     el('fg').onchange = el('fc').onchange = el('fcolor').onchange = () => {
@@ -1382,6 +1385,38 @@ const Catalog = {
   },
 
   // Loads inventory for all products in background to populate color dropdown
+  // Vitrina con fotos reales en la mitad derecha de cada slide del hero.
+  // Slide 1: una prenda de cada categoría · Slide 2: buzos y camperas · Slide 3: calzado y accesorios
+  _buildHeroShowcase(products) {
+    if (!products || !products.length) return;
+    const conImagen = products.filter(p => p.ulrImagen && p.ulrImagen.startsWith('http'));
+    const deCats = cats => conImagen.filter(p => cats.includes((p.categoria || '').toLowerCase()));
+    const unoPorCategoria = () => {
+      const vistos = new Set();
+      return conImagen.filter(p => !vistos.has(p.categoria) && vistos.add(p.categoria));
+    };
+    const porSlide = [
+      unoPorCategoria(),
+      deCats(['buzos', 'camperas']),
+      deCats(['calzado', 'accesorios']),
+    ];
+    document.querySelectorAll('.hero-slide').forEach((slide, i) => {
+      const deco = slide.querySelector('.catalog-hero-deco');
+      if (!deco) return;
+      deco.querySelector('.hero-showcase')?.remove();
+      let elegidos = (porSlide[i] || []).slice(0, 3);
+      if (elegidos.length < 3) elegidos = elegidos.concat(conImagen.filter(p => !elegidos.includes(p))).slice(0, 3);
+      if (!elegidos.length) return;
+      const vitrina = document.createElement('div');
+      vitrina.className = 'hero-showcase';
+      vitrina.innerHTML = elegidos.map(p => `
+        <div class="hero-showcase-card">
+          <img src="${img(p.ulrImagen)}" alt="" loading="lazy" onerror="this.closest('.hero-showcase-card').remove()"/>
+        </div>`).join('');
+      deco.appendChild(vitrina);
+    });
+  },
+
   _buildFeatured(products) {
     if (!products || !products.length) return;
     const section = el('featured-section');
@@ -1550,6 +1585,8 @@ const Catalog = {
     const grid = el('pgrid');
     const cnt  = el('r-count');
     if (!grid) return;
+    // El menú del header siempre refleja la categoría que se está mostrando
+    Header._syncActiveCat(el('fc') ? el('fc').value : '');
     if (cnt) cnt.textContent = list.length + ' producto' + (list.length!==1?'s':'');
     if (!list.length) { grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><span class="empty-icon"><i class="ph ph-magnifying-glass" style="font-size:3rem;color:var(--text-muted)"></i></span><p>No se encontraron productos</p></div>'; return; }
     grid.innerHTML = list.map(p => {

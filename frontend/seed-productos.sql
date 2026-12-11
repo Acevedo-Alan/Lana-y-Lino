@@ -48,52 +48,52 @@ INSERT INTO producto (nombre, descripcion, precio, genero, id_categoria, imagen)
 ('Remera Aero Glass',
  'Remera de algodón premium con estampado translúcido estilo glass morphism. Diseño inspirado en las interfaces acuosas de los 2000.',
  5900, 'unisex', @cat_remeras,
- 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80'),
+ 'https://cdn.shopify.com/s/files/1/0560/2138/5274/files/webglossshirt.webp?v=1757879600'),
 
 ('Remera Liquid Sky',
  'Corte recto con estampado de cielo celeste y nubes translúcidas. Tela jersey suave, ideal para el día a día.',
  4800, 'femenino', @cat_remeras,
- 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=600&q=80'),
+ 'https://i.pinimg.com/1200x/34/2d/04/342d048aa00c2f01adb103531a0cd5ca.jpg'),
 
 ('Remera Orb Gradient',
  'Estampado de esferas con gradiente azul→verde, efecto tridimensional. 100% algodón ringspun.',
  5200, 'masculino', @cat_remeras,
- 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&q=80'),
+ 'https://vapor95.com/cdn/shop/files/PersonalTechTEEfw_990778b3-9f7a-418f-9ebe-327ab05c4962.png?v=1753476314&width=960'),
 
 ('Remera Nature Bloom',
  'Estampado botánico con flores vectoriales en tonos verde esmeralda. 100% algodón orgánico.',
  5500, 'femenino', @cat_remeras,
- 'https://images.unsplash.com/photo-1496217590455-aa63a8350eea?w=600&q=80'),
+ 'https://i.pinimg.com/736x/33/0c/34/330c34f90c23afc8729de61484ac6e20.jpg'),
 
 ('Buzo Vista Premium',
  'Buzo oversize con capucha, interior frisado y estampado de interfaz holográfica. El favorito de la temporada.',
  12900, 'unisex', @cat_buzos,
- 'https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=600&q=80'),
+ 'https://i.etsystatic.com/31670762/r/il/268525/7651417236/il_794xN.7651417236_9wpy.jpg'),
 
 ('Buzo Aqua Fleece',
  'Hoodie de polar suave con degradé acuático en mangas. Bolsillo canguro con liner satinado.',
  13500, 'unisex', @cat_buzos,
- 'https://images.unsplash.com/photo-1509942774463-acf339cf87d5?w=600&q=80'),
+ 'https://cdn.shopify.com/s/files/1/0560/2138/5274/files/nostalgicspaceLSstripe1.webp?v=1757465576'),
 
 ('Buzo Bubble Crew',
  'Cuello redondo con bordado de burbujas en relieve 3D. Tela french terry de alta calidad.',
  11200, 'femenino', @cat_buzos,
- 'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=600&q=80'),
+ 'https://i.etsystatic.com/11436401/r/il/d4bbdd/7073276168/il_1588xN.7073276168_fafw.jpg'),
 
 ('Campera Glass Windbreaker',
  'Rompevientos con efecto cristal semitransparente. Capucha desmontable, bolsillos con cierre YKK.',
  24900, 'unisex', @cat_camperas,
- 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80'),
+ 'https://i.pinimg.com/1200x/23/df/ab/23dfab5dc86d62814a3245387fb0a9dd.jpg'),
 
 ('Campera Aero Shell',
  'Shell impermeable con estampado de gradiente cyan→verde. Costuras selladas, capucha ajustable.',
  28500, 'masculino', @cat_camperas,
- 'https://images.unsplash.com/photo-1548126032-079a0fb0099d?w=600&q=80'),
+ 'https://i.pinimg.com/1200x/bf/3f/b4/bf3fb4abc5cb2bd93cb8161031b3c9eb.jpg'),
 
 ('Campera Meadow Puffer',
  'Inflada liviana con relleno sintético reciclado. Diseño con parches botánicos bordados.',
  31000, 'femenino', @cat_camperas,
- 'https://images.unsplash.com/photo-1604644401890-0bd678c83788?w=600&q=80'),
+ 'https://i.pinimg.com/1200x/2f/a3/77/2fa37772b40c07af110d35f0f7b16059.jpg'),
 
 ('Pantalón Cargo Aqua',
  'Cargo con 6 bolsillos y tela ripstop tratada. Detalle de ribete color agua en costuras.',
@@ -103,27 +103,27 @@ INSERT INTO producto (nombre, descripcion, precio, genero, id_categoria, imagen)
 ('Jean Slim Sky Wash',
  'Jean de corte slim con lavado cielo azul claro. Stretch 2% elastano para mayor comodidad.',
  17500, 'unisex', @cat_pantalones,
- 'https://images.unsplash.com/photo-1542272454315-4c01d7abdf4a?w=600&q=80'),
+ 'https://i.pinimg.com/1200x/f6/8f/d6/f68fd63ff4cd7c59f7c23f02075848b1.jpg'),
 
 ('Pantalón Jogger Orb',
  'Jogging con puños en tobillo y estampado de orbes al costado. Tela french terry liviana.',
  13200, 'unisex', @cat_pantalones,
- 'https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=600&q=80'),
+ 'https://vapor95.com/cdn/shop/files/trashec-2.png?v=1690217432&width=960'),
 
 ('Bermuda Splash',
  'Short deportivo con estampado de agua y burbujas. Tela secado rápido, interior de malla.',
  8900, 'masculino', @cat_bermudas,
- 'https://images.unsplash.com/photo-1565084888279-aca607ecce0c?w=600&q=80'),
+ 'https://i.pinimg.com/736x/90/03/1b/90031b5de45608644d151ea5974f89d9.jpg'),
 
 ('Bermuda Vista Linen',
  'Bermuda de lino con bolsillos laterales. Fresca y elegante para el verano.',
  9500, 'femenino', @cat_bermudas,
- 'https://images.unsplash.com/photo-1591195853828-11db59a44f43?w=600&q=80'),
+ 'https://images.unsplash.com/photo-1675633114944-5d221b534491?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjR8fGJlcm11ZGFzJTIwc2hvcnRzJTIwYWVzdGhldGljfGVufDB8fDB8fHww'),
 
 ('Zapatillas Aero Foam',
  'Zapatilla con suela EVA foam y capellada de mesh translúcido. Suela con destellos internos.',
  29900, 'unisex', @cat_calzado,
- 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80'),
+ 'https://i.pinimg.com/736x/06/2c/d2/062cd21967f3544ae0eee73cbb260b7b.jpg'),
 
 ('Sandalia Glass Strap',
  'Sandalia con tiras de PVC cristal y plantilla acolchada. Hebilla metálica dorada.',
@@ -133,12 +133,12 @@ INSERT INTO producto (nombre, descripcion, precio, genero, id_categoria, imagen)
 ('Gorra Bubble Cap',
  'Gorra 5 paneles con bordado de burbuja 3D en frente. Interior de satén suave.',
  6900, 'unisex', @cat_accesorios,
- 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=600&q=80'),
+ 'https://i.pinimg.com/736x/90/ad/68/90ad68f99c5dd770fe6352ed440f4e2a.jpg'),
 
 ('Bolso Aero Tote',
  'Tote bag de lona resistente con estampado de gradiente. Asa reforzada. 15L de capacidad.',
  8500, 'unisex', @cat_accesorios,
- 'https://images.unsplash.com/photo-1544816155-12df9643f363?w=600&q=80');
+ 'https://i.pinimg.com/1200x/77/32/23/773223ce06a0520e12c5a579b2498330.jpg');
 
 -- ── PASO 4: Variables de productos ────────────────────────
 SET @p1  = (SELECT id_producto FROM producto WHERE nombre = 'Remera Aero Glass'        LIMIT 1);

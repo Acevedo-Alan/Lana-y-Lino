@@ -765,8 +765,8 @@ body.dark .catalog-hero-title {
   border-radius: var(--radius-xl);
   overflow: hidden;
   width: 100%;
-  height: 220px;
-  min-height: 220px;
+  height: 300px;
+  min-height: 300px;
   flex: 0 0 auto;
   box-shadow: var(--card-shadow), var(--glass-inner);
 }
@@ -776,7 +776,7 @@ body.dark .catalog-hero-title {
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 220px;
+  min-height: 300px;
   overflow: hidden;
 }
 
@@ -786,7 +786,7 @@ body.dark .catalog-hero-title {
   inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 220px;
+  min-height: 300px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -862,8 +862,8 @@ body.dark .catalog-hero-title {
 .hero-slide .catalog-hero-content {
   position: relative;
   z-index: 2;
-  max-width: 520px;
-  padding: 40px 40px 40px 48px;
+  max-width: 600px;
+  padding: 32px 32px 52px 80px;
 }
 
 .hero-slide .catalog-hero-deco {
@@ -874,6 +874,61 @@ body.dark .catalog-hero-title {
   overflow: hidden;
   border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
   z-index: 1;
+}
+
+/* Título del carrusel: tamaño acotado y line-height holgado para que
+   el texto con gradiente (background-clip) no se recorte arriba */
+.hero-slide .catalog-hero-title {
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  line-height: 1.18;
+  padding-top: 0.06em;
+  margin-bottom: 10px;
+}
+
+/* ── Vitrina de productos (mitad derecha del slide) ── */
+.hero-showcase {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 28px 72px 44px 24px;
+  z-index: 2;
+}
+.hero-showcase-card {
+  width: 150px;
+  height: 190px;
+  flex: 0 0 auto;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--glass-bg-strong);
+  border: 1px solid rgba(255,255,255,0.75);
+  box-shadow: 0 10px 26px rgba(0,60,140,0.22), inset 0 1px 0 rgba(255,255,255,0.9);
+  position: relative;
+  animation: heroCardIn 0.6s cubic-bezier(0.4,0,0.2,1) both;
+}
+.hero-showcase-card:nth-child(1) { transform: rotate(-6deg) translateY(8px); }
+.hero-showcase-card:nth-child(2) { transform: translateY(-10px); z-index: 1; width: 165px; height: 210px; animation-delay: .08s; }
+.hero-showcase-card:nth-child(3) { transform: rotate(6deg) translateY(8px); animation-delay: .16s; }
+.hero-showcase-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Reflejo glass sobre cada foto */
+.hero-showcase-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.35), transparent);
+  pointer-events: none;
+}
+@keyframes heroCardIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* Aero shine on all slides */
@@ -979,7 +1034,7 @@ html.dark .hero-slide .catalog-hero-title {
 /* ── Dot indicators ─────────────────────── */
 .hero-dots {
   position: absolute;
-  bottom: 12px;
+  bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
