@@ -427,6 +427,8 @@ const Header = {
             </button>
           </div>
 
+          <!-- Controles secundarios: sonido + tema -->
+          <div class="header-toggles">
           <!-- Sound toggle -->
           <button class="sound-btn sku-icon-btn" id="sound-btn" title="Sonidos">
             <i class="ph ph-speaker-high"></i>
@@ -447,6 +449,7 @@ const Header = {
               <circle cx="8" cy="7" r="1.2" fill="white" opacity="0.6"/>
             </svg>
           </button>
+          </div>
 
           ${isAdmin ? '<button class="btn-aero" id="admin-btn" style="font-size:.78rem;padding:6px 14px"><i class="ph ph-gear"></i> Admin</button>' : ''}
 
@@ -1169,13 +1172,12 @@ const Catalog = {
         <div class="featured-section" id="featured-section" style="display:none">
           <div class="featured-header">
             <h3 class="featured-title"><i class="ph ph-fire"></i> Más vendidos</h3>
-            <div class="featured-arrows">
-              <button class="feat-arrow" id="feat-prev"><i class="ph ph-caret-left"></i></button>
-              <button class="feat-arrow" id="feat-next"><i class="ph ph-caret-right"></i></button>
-            </div>
           </div>
           <div class="featured-track-wrap">
+            <!-- Flechas superpuestas en los bordes del carrusel -->
+            <button class="feat-arrow feat-arrow-prev" id="feat-prev" aria-label="Anterior"><i class="ph ph-caret-left"></i></button>
             <div class="featured-track" id="featured-track"></div>
+            <button class="feat-arrow feat-arrow-next" id="feat-next" aria-label="Siguiente"><i class="ph ph-caret-right"></i></button>
           </div>
         </div>
 

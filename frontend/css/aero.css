@@ -816,8 +816,8 @@ body.dark .admin-hint-body code {
 
 #cart-cnt, #fav-cnt {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: -3px;
+  right: -4px;
   min-width: 18px;
   height: 18px;
   padding: 0 4px;
@@ -826,7 +826,8 @@ body.dark .admin-hint-body code {
   font-size: 0.62rem;
   font-weight: 900;
   color: #fff;
-  display: flex !important;
+  /* Sin !important: el JS los oculta (display:none) cuando el contador es 0 */
+  display: flex;
   align-items: center;
   justify-content: center;
   border: 2px solid var(--bg-body, #d4f0ff);
