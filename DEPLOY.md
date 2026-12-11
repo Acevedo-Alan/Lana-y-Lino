@@ -105,33 +105,97 @@ UPDATE lanaylino.usuario SET rol = 'admin' WHERE email = 'tu-email@ejemplo.com';
 
 ## 2. Backend — Render
 
-1. Entrar a <https://render.com> con la cuenta de GitHub.
-2. **New → Web Service** → elegir el repo `Lana-y-Lino`.
-3. Configurar:
-   - **Root Directory:** `backend`
-   - **Runtime:** Node
-   - **Build Command:** `npm install --include=dev && npm run build`
-   - **Start Command:** `npm start`
-   - **Instance Type:** Free
-4. **Environment Variables:**
+Render compila el backend (Babel → carpeta `dist/`) y lo deja corriendo con una URL pública `https`.
 
-   | Variable | Valor |
-   |---|---|
-   | `HOST` | Host de Aiven |
-   | `DB_PORT` | Port de Aiven |
-   | `DATABASE` | `lanaylino` |
-   | `DB_USER` | `avnadmin` |
-   | `DB_PASSWORD` | Password de Aiven |
-   | `SECRET` | cualquier texto largo y aleatorio |
-   | `DB_SSL` | `true` |
-   | `DB_CA_CERT` | contenido completo de `ca.pem` (abrirlo con el Bloc de notas y pegar todo, incluidas las líneas `BEGIN` / `END`) |
+### 2.1 Crear la cuenta
 
-   (`PORT` no hace falta: Render lo asigna solo.)
-5. **Create Web Service** y esperar el deploy.
-6. Copiar la URL, por ejemplo `https://lana-y-lino-api.onrender.com`.
-7. Probar en el navegador: `https://lana-y-lino-api.onrender.com/api/...` (alguna ruta GET de productos).
+1. Ir a <https://render.com> → **Get Started** → **GitHub** (registrarse con la misma cuenta del repo).
+2. No pide tarjeta para el plan Free.
 
-> El plan Free se "duerme" tras ~15 min sin uso: la primera petición tarda 30–60 s en despertar.
+### 2.2 Crear el Web Service
+
+1. En el Dashboard: **+ New → Web Service**.
+2. **Git Provider → GitHub**. Si el repo no aparece: **Configure GitHub** → darle acceso a `Lana-y-Lino`
+   (o a todos los repos) → volver.
+3. Elegir `Acevedo-Alan/Lana-y-Lino` → **Connect**.
+
+### 2.3 Configuración (campo por campo)
+
+| Campo | Valor | Por qué |
+|---|---|---|
+| **Name** | `lana-y-lino-api` | Define la URL: `https://lana-y-lino-api.onrender.com` |
+| **Language** | `Node` | |
+| **Branch** | `main` | Cada push a `main` redeploya solo |
+| **Region** | la más cercana (ej. *Virginia* u *Ohio*) | Idealmente cerca de la región de Aiven |
+| **Root Directory** | `backend` | El backend está en esa subcarpeta del repo |
+| **Build Command** | `npm install --include=dev && npm run build` | Babel está en devDependencies y hace falta para compilar |
+| **Start Command** | `npm start` | Corre `node dist/index.js` |
+| **Instance Type** | **Free** | |
+
+### 2.4 Variables de entorno
+
+Más abajo, en **Environment Variables**, cargar una por una (**+ Add Environment Variable**).
+Los nombres van **exactamente así, en mayúsculas**:
+
+| Variable | Valor |
+|---|---|
+| `HOST` | Host de Aiven (sin `https://`, sin puerto) |
+| `DB_PORT` | Port de Aiven (ej. `12345`) |
+| `DATABASE` | `lanaylino` |
+| `DB_USER` | `avnadmin` |
+| `DB_PASSWORD` | Password de Aiven |
+| `SECRET` | un texto largo inventado (ej. `lanaylino-2026-xK9#pQ...`) — firma los tokens de login |
+| `DB_SSL` | `true` |
+| `DB_CA_CERT` | contenido completo de `ca.pem` |
+
+Para `DB_CA_CERT`: abrir `ca.pem` con el **Bloc de notas**, **Ctrl+A → Ctrl+C** y pegarlo en el valor,
+incluidas las líneas `-----BEGIN CERTIFICATE-----` y `-----END CERTIFICATE-----`. Render acepta varias líneas.
+
+`PORT` **no** se carga: Render lo asigna solo y el backend ya lo lee.
+
+### 2.5 Deploy
+
+1. **Deploy Web Service**.
+2. Se abre la pantalla de **Logs**. Tarda 2–5 minutos. Un deploy correcto muestra, en orden:
+   - `npm install` … `Successfully compiled N files with Babel`
+   - `==> Running 'npm start'`
+   - `Server on port 10000`
+   - `Products: [ ... ]` ← el backend se conectó a Aiven y leyó los productos
+   - `==> Your service is live 🎉`
+3. Arriba a la izquierda está la URL, por ejemplo `https://lana-y-lino-api.onrender.com`.
+
+### 2.6 Probar
+
+Abrir en el navegador:
+
+```
+https://lana-y-lino-api.onrender.com/api/obtenerProductos
+```
+
+Debe mostrar un JSON que empieza con `{"codigo":200,"mensaje":"OK","payload":[...`.
+**Guardar la URL**: se usa en el paso 3.
+
+### 2.7 Cambios posteriores
+
+- **Código:** cada `git push` a `main` redeploya solo.
+- **Variables:** menú **Environment** → editar → **Save, rebuild, and deploy**.
+- **Ver errores:** menú **Logs**.
+
+> El plan Free se "duerme" tras ~15 min sin uso: la primera petición después tarda 30–60 s.
+> Antes de mostrar la página (por ejemplo, en la entrega), abrir la URL de la API una vez para despertarla.
+
+### Errores frecuentes en este paso
+
+| En los Logs aparece | Solución |
+|---|---|
+| `babel: not found` | Build Command sin `--include=dev`. |
+| `Cannot find module '/opt/render/project/src/dist/index.js'` | Falta **Root Directory** = `backend`. |
+| `ECONNREFUSED` / `ETIMEDOUT` / `ENOTFOUND` | `HOST` o `DB_PORT` mal copiados, o el servicio de Aiven está apagado. |
+| `ER_ACCESS_DENIED_ERROR` | `DB_USER` / `DB_PASSWORD` incorrectos. |
+| `ER_BAD_DB_ERROR: Unknown database` | `DATABASE` mal escrito, o no se corrió `lanaylino-nube.sql`. |
+| `self-signed certificate in certificate chain` | `DB_CA_CERT` vacío o incompleto (faltan las líneas BEGIN/END). |
+| `Error fetching products` y el servicio se reinicia | Cualquiera de los anteriores: el backend prueba la base al arrancar y se cierra si falla. Leer la línea de error que sigue. |
+| La web dice "token inválido" después de loguearse | Falta `SECRET`. |
 
 ---
 
