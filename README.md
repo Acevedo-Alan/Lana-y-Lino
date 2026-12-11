@@ -3,7 +3,7 @@
 > Tienda de indumentaria online con estética **Frutiger Aero** (Windows Vista / macOS Leopard era).  
 > Desarrollado como Trabajo Práctico de Programación II - 2026.
 
-**Desarrollado por:** Acevedo Alan · Di Pascuale Agustina
+**Desarrollado por:** Acevedo Alan
 
 ---
 
@@ -207,4 +207,4 @@ lana-y-lino/
 
 ---
 
-*© 2026 Lana & Lino — Acevedo Alan · Di Pascuale Agustina*
+*© 2026 Lana & Lino — Acevedo Alan*
