@@ -54,7 +54,14 @@ const API = {
   getUser:     (id)               => API._req('GET',  '/obtenerDatosUsuario/'  + id,  null),
   updateUser:  (id, data)         => API._req('POST', '/modificarUsuario/'     + id,  data),
   // Products
-  getProducts: ()                 => API._req('GET',  '/obtenerProductos',     null,  false),
+  // Si la API no responde, usa el catalogo de respaldo (js/productos-respaldo.js)
+  getProducts: async ()           => {
+    try {
+      const r = await API._req('GET', '/obtenerProductos', null, false);
+      if (r && r.codigo === 200 && Array.isArray(r.payload) && r.payload.length) return r;
+    } catch(e) {}
+    return { codigo: 200, payload: PRODUCTOS_RESPALDO };
+  },
   getProduct:  (id)               => API._req('GET',  '/obtenerDatosProducto/' + id,  null),
   createProduct:(data)            => API._req('POST', '/cargarProducto',       data),
   createInventory:(data)          => API._req('POST', '/crearInventario',      data),
