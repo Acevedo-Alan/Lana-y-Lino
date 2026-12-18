@@ -43,7 +43,7 @@ function renderHeader() {
 
       <!-- CENTER: Brand -->
       <div class="header-brand">
-        <span class="brand-name" style="cursor:pointer" id="brand-link">🧵 Lana &amp; Lino</span>
+        <span class="brand-name" style="cursor:pointer" id="brand-link">🧵 SOLARIS</span>
       </div>
 
       <!-- RIGHT -->

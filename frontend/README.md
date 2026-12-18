@@ -1,4 +1,4 @@
-# 🌿 Lana & Lino — E-commerce SPA
+# 🌿 SOLARIS — E-commerce SPA
 
 > Trabajo Práctico — Programación II 2026  
 > Desarrollado por **Alan Acevedo**
@@ -7,7 +7,7 @@
 
 ## ¿Qué es este proyecto?
 
-**Lana & Lino** es una tienda de indumentaria construida como una _Single Page Application_ (SPA) completamente en **HTML, CSS y Vanilla JavaScript puro**, sin ningún framework ni librería externa. La interfaz consume una API REST provista por la cátedra (Node.js + MySQL en `localhost:4000`).
+**SOLARIS** es una tienda de indumentaria construida como una _Single Page Application_ (SPA) completamente en **HTML, CSS y Vanilla JavaScript puro**, sin ningún framework ni librería externa. La interfaz consume una API REST provista por la cátedra (Node.js + MySQL en `localhost:4000`).
 
 El diseño sigue la estética **Frutiger Aero**: glassmorphism, gradientes translúcidos, burbujas animadas, reflejos de cristal y una paleta de azules y verdes que evoca los wallpapers de Windows Vista (2004–2013).
 

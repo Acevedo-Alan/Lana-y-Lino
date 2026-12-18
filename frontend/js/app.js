@@ -1,5 +1,5 @@
 /* ============================================
-   LANA & LINO — Single Bundle App
+   SOLARIS — Single Bundle App
    No frameworks, no modules, pure Vanilla JS
    ============================================ */
 
@@ -246,7 +246,7 @@ const COLOR_MAP = {
 function colorHex(n) { return n ? (COLOR_MAP[n.toLowerCase().trim()] || '#9e9e9e') : '#9e9e9e'; }
 function price(n)    { return new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n); }
 function esc(s)      { const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
-// Branded SVG placeholder — Lana & Lino logo style
+// Branded SVG placeholder — SOLARIS logo style
 const PLACEHOLDER = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'>
   <defs>
     <linearGradient id='bg' x1='0%' y1='0%' x2='100%' y2='100%'>
@@ -264,7 +264,7 @@ const PLACEHOLDER = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http
   <circle cx='200' cy='165' r='54' fill='none' stroke='rgba(0,100,180,0.25)' stroke-width='3'/>
   <path d='M172 155 Q200 130 228 155 Q200 175 172 155Z' fill='rgba(0,100,180,0.2)'/>
   <line x1='200' y1='155' x2='200' y2='195' stroke='rgba(0,100,180,0.3)' stroke-width='2.5'/>
-  <text x='200' y='248' font-family='Comfortaa,sans-serif' font-size='22' font-weight='700' fill='rgba(0,80,160,0.55)' text-anchor='middle'>Lana &amp; Lino</text>
+  <text x='200' y='248' font-family='Comfortaa,sans-serif' font-size='22' font-weight='700' fill='rgba(0,80,160,0.55)' text-anchor='middle'>SOLARIS</text>
   <text x='200' y='272' font-family='sans-serif' font-size='13' fill='rgba(0,80,160,0.35)' text-anchor='middle'>sin imagen</text>
 </svg>`);
 function img(url) { return (url && url.startsWith('http')) ? url : PLACEHOLDER; }
@@ -321,15 +321,15 @@ const Router = {
     this._render();
   },
   _titles: {
-    catalog:   'Lana & Lino — Tienda',
-    product:   'Lana & Lino — Producto',
-    cart:      'Lana & Lino — Carrito',
-    payment:   'Lana & Lino — Checkout',
-    login:     'Lana & Lino — Iniciar Sesión',
-    register:  'Lana & Lino — Registrarse',
-    profile:   'Lana & Lino — Mi Perfil',
-    favorites: 'Lana & Lino — Favoritos',
-    admin:     'Lana & Lino — Administración',
+    catalog:   'SOLARIS — Tienda',
+    product:   'SOLARIS — Producto',
+    cart:      'SOLARIS — Carrito',
+    payment:   'SOLARIS — Checkout',
+    login:     'SOLARIS — Iniciar Sesión',
+    register:  'SOLARIS — Registrarse',
+    profile:   'SOLARIS — Mi Perfil',
+    favorites: 'SOLARIS — Favoritos',
+    admin:     'SOLARIS — Administración',
   },
 
   _render() {
@@ -340,7 +340,7 @@ const Router = {
     window.scrollTo({ top: 0, behavior: 'instant' });
     Sound.play('navigate');
     // Update browser tab title
-    document.title = this._titles[this.page] || 'Lana & Lino';
+    document.title = this._titles[this.page] || 'SOLARIS';
     // Clear search box and hide cat-bar when navigating away from catalog
     if (this.page !== 'catalog') {
       const s = el('h-search'); if(s) s.value = '';
@@ -388,7 +388,7 @@ const Header = {
 
         <!-- BRAND -->
         <div class="header-brand-inline">
-          <span class="brand-name" id="brand-link">Lana &amp; Lino</span>
+          <span class="brand-name" id="brand-link">SOLARIS</span>
         </div>
 
         <!-- INLINE CATS (populated by _buildCatBar via #hcat-inner) -->
@@ -577,7 +577,7 @@ const Header = {
     drawer.innerHTML = `
       <!-- Drawer header -->
       <div class="drawer-header">
-        <span class="brand-name" style="-webkit-text-fill-color:unset;color:var(--accent-blue)">Lana &amp; Lino</span>
+        <span class="brand-name" style="-webkit-text-fill-color:unset;color:var(--accent-blue)">SOLARIS</span>
         <button class="drawer-close sku-icon-btn" id="drawer-close">
           <i class="ph ph-x"></i>
         </button>
@@ -946,7 +946,7 @@ const Catalog = {
             <div class="hero-slide hero-slide-1">
               <div class="catalog-hero-content">
                 <span class="catalog-hero-eyebrow">Nueva Colección 2026</span>
-                <h1 class="catalog-hero-title">Lana &amp; Lino</h1>
+                <h1 class="catalog-hero-title">SOLARIS</h1>
                 <p class="catalog-hero-sub">Indumentaria pensada para cada momento.<br/>Estilo, calidad y comodidad en un solo lugar.</p>
                 <div class="catalog-hero-pills">
                   <span class="hero-pill">Remeras</span>
@@ -994,7 +994,7 @@ const Catalog = {
                     <circle cx="368" cy="22" r="3" fill="#c0e8ff" opacity="0.4"/>
                     <circle cx="358" cy="22" r="2" fill="#a0d0ff" opacity="0.3"/>
                   </g>
-                  <text x="250" y="200" font-family="Comfortaa,sans-serif" font-size="72" font-weight="700" fill="rgba(0,120,212,0.045)" letter-spacing="-2">L&amp;L</text>
+                  <text x="250" y="200" font-family="Comfortaa,sans-serif" font-size="72" font-weight="700" fill="rgba(0,120,212,0.045)" letter-spacing="-2">S</text>
                 </svg>
               </div>
             </div>
@@ -1420,7 +1420,7 @@ const Catalog = {
       vitrina.className = 'hero-showcase';
       vitrina.innerHTML = elegidos.map(p => `
         <div class="hero-showcase-card">
-          <img src="${img(p.ulrImagen)}" alt="" loading="lazy" onerror="this.closest('.hero-showcase-card').remove()"/>
+          <img src="${img(p.ulrImagen)}" alt="" loading="lazy" decoding="async" onerror="this.closest('.hero-showcase-card').remove()"/>
         </div>`).join('');
       deco.appendChild(vitrina);
     });
@@ -1436,7 +1436,7 @@ const Catalog = {
       const fav = this.favs.includes(p.idProducto);
       return `<div class="feat-card" data-pid="${p.idProducto}">
         <div class="feat-card-img">
-          <img src="${img(p.ulrImagen)}" alt="${esc(p.producto)}" loading="lazy" onerror="this.src=PLACEHOLDER"/>
+          <img src="${img(p.ulrImagen)}" alt="${esc(p.producto)}" loading="lazy" decoding="async" onerror="this.src=PLACEHOLDER"/>
           <button class="fav-btn ${fav?'active':''}" data-fid="${p.idProducto}">
             <i class="ph ${fav?'ph-heart-fill fav-active':'ph-heart'}"></i>
           </button>
@@ -1606,7 +1606,7 @@ const Catalog = {
       const noStock   = totalInv !== null && totalInv === 0;
       return `<div class="product-card card-aero" data-pid="${p.idProducto}">
         <div class="product-card-img">
-          <img src="${img(p.ulrImagen)}" alt="${esc(p.producto)}" loading="lazy" onerror="this.src=PLACEHOLDER"/>
+          <img src="${img(p.ulrImagen)}" alt="${esc(p.producto)}" loading="lazy" decoding="async" onerror="this.src=PLACEHOLDER"/>
           <button class="fav-btn ${fav?'active':''}" data-fid="${p.idProducto}"><i class="ph ${fav?'ph-heart-fill fav-active':'ph-heart'}"></i></button>
           ${noStock ? '<div class="no-stock-badge">Sin stock</div>' : ''}
           ${isLow   ? '<div class="low-stock-badge"><i class="ph ph-fire"></i> Últimas unidades</div>' : ''}
@@ -1684,7 +1684,7 @@ const Product = {
     const byColor = {};
     items.forEach(it => { if (!byColor[it.color]) byColor[it.color]=[]; byColor[it.color].push(it); });
     // Update title with actual product name
-    document.title = `Lana & Lino — ${first.producto}`;
+    document.title = `SOLARIS — ${first.producto}`;
 
     el('app').innerHTML = `
       <div class="product-detail-page animate-in">
@@ -1704,7 +1704,7 @@ const Product = {
         </nav>
         <div class="product-detail-grid">
           <div class="product-detail-img card-aero" style="position:relative;cursor:zoom-in" id="pd-img-wrap">
-            <img src="${img(first.ulrImagen)}" alt="${esc(first.producto)}" onerror="this.src=PLACEHOLDER" id="pd-main-img"/>
+            <img src="${img(first.ulrImagen)}" alt="${esc(first.producto)}" onerror="this.src=PLACEHOLDER" id="pd-main-img" fetchpriority="high" decoding="async"/>
             ${totalStock===0?'<div class="no-stock-overlay">Sin Stock</div>':''}
             <div class="pd-zoom-hint"><i class="ph ph-magnifying-glass-plus"></i></div>
           </div>
@@ -1911,7 +1911,7 @@ const Cart = {
       <div class="card-aero" style="padding:16px">
         ${this.items.map(it=>`
           <div class="cart-item">
-            <img class="cart-item-img" src="${img(it.urlImagen)}" alt="${esc(it.producto)}" onerror="this.src=PLACEHOLDER"/>
+            <img class="cart-item-img" loading="lazy" decoding="async" src="${img(it.urlImagen)}" alt="${esc(it.producto)}" onerror="this.src=PLACEHOLDER"/>
             <div class="cart-item-info">
               <div class="cart-item-name">${esc(it.producto)}</div>
               <div class="cart-item-meta">Talle: ${esc(it.talle)} &middot; Color: ${esc(it.color)}</div>
@@ -2173,7 +2173,7 @@ const Payment = {
                 Orden <strong>${orderNum}</strong>
               </div>
               <p class="ps-date">${orderDate}</p>
-              <p class="ps-msg">Gracias por tu compra en <strong>Lana &amp; Lino</strong>.<br/>Te enviamos los detalles por email.</p>
+              <p class="ps-msg">Gracias por tu compra en <strong>SOLARIS</strong>.<br/>Te enviamos los detalles por email.</p>
               <div class="ps-items-summary">
                 ${items.slice(0,3).map(it => `
                   <div class="ps-item-row">
@@ -2207,7 +2207,7 @@ const AuthPages = {
       <div class="auth-page">
         <div class="auth-card glass-strong animate-in">
           <h2>Bienvenido/a</h2>
-          <p class="subtitle">Inicia sesion en Lana &amp; Lino</p>
+          <p class="subtitle">Inicia sesion en SOLARIS</p>
           <div class="form-group"><label>Email</label><input class="input-aero" type="email" id="li-em" placeholder="tu@email.com"/></div>
           <div class="form-group"><label>Contrasena</label><input class="input-aero" type="password" id="li-pw" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"/></div>
           <button class="btn-aero btn-success btn-lg" id="li-btn" style="width:100%;justify-content:center;margin-top:8px"><i class="ph ph-sign-in"></i> Ingresar</button>
@@ -2353,7 +2353,7 @@ const Favorites = {
       if (!favs.length) { setHTML('fav-body','<div class="empty-state"><span class="empty-icon"><i class="ph ph-heart" style="font-size:3rem;color:var(--text-muted)"></i></span><p>No se encontraron favoritos</p></div>'); return; }
       setHTML('fav-body',`<div class="favorites-grid stagger-children">${favs.map(p=>`
         <div class="fav-card card-aero" data-fid="${p.idProducto}">
-          <img class="fav-card-img" src="${img(p.ulrImagen)}" alt="${esc(p.producto)}" onerror="this.src=PLACEHOLDER"/>
+          <img class="fav-card-img" loading="lazy" decoding="async" src="${img(p.ulrImagen)}" alt="${esc(p.producto)}" onerror="this.src=PLACEHOLDER"/>
           <div class="fav-card-body">
             <div class="fav-card-name">${esc(p.producto)}</div>
             <div class="fav-card-price">${price(p.precio)}</div>
@@ -2388,7 +2388,7 @@ const Admin = {
             </div>
             <h2 class="admin-hero-title">Gestión de Productos</h2>
             <p class="admin-hero-sub">
-              Bienvenido, <strong>${esc(user ? user.nombre : 'Admin')}</strong> — Lana &amp; Lino
+              Bienvenido, <strong>${esc(user ? user.nombre : 'Admin')}</strong> — SOLARIS
             </p>
           </div>
           <div class="admin-hero-stats">
@@ -2524,7 +2524,7 @@ const Admin = {
       if(!list.length){setHTML('as-res','<p style="color:var(--text-muted);font-size:.85rem">No se encontraron productos</p>');return;}
       setHTML('as-res',`<div class="product-search-result card-aero" style="max-height:280px;overflow-y:auto">${list.slice(0,20).map(p=>`
         <div class="result-item">
-          <img src="${img(p.ulrImagen)}" alt="" onerror="this.src=PLACEHOLDER"/>
+          <img src="${img(p.ulrImagen)}" alt="" loading="lazy" decoding="async" onerror="this.src=PLACEHOLDER"/>
           <div><div class="r-name">${esc(p.producto)}</div><div class="r-cat">${esc(p.categoria)} &middot; ${price(p.precio)}</div></div>
           <button class="btn-aero" data-eid="${p.idProducto}" style="margin-left:auto;font-size:.75rem;padding:4px 12px"><i class="ph ph-pencil-simple"></i> Editar</button>
         </div>`).join('')}</div>`);
@@ -2755,6 +2755,9 @@ const AeroBackground = {
     this.spawnBubbles();
     this.spawnRays();
     window.addEventListener('resize', () => this.resize());
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { if (!this.raf) this.loop(); if (FooterBubbles.raf === null) FooterBubbles._wake(); }
+    });
     this.loop();
   },
 
@@ -2767,7 +2770,7 @@ const AeroBackground = {
 
   spawnBubbles() {
     this.bubbles = [];
-    const count = Math.min(22, Math.floor(this.W / 60));
+    const count = Math.min(12, Math.floor(this.W / 90));
     for (let i = 0; i < count; i++) {
       this.bubbles.push(this._newBubble(true));
     }
@@ -2813,6 +2816,7 @@ const AeroBackground = {
   },
 
   loop() {
+    if (document.hidden) { this.raf = null; return; }
     this.raf = requestAnimationFrame(() => this.loop());
     const ctx = this.ctx;
     const dark = this._isDark();
@@ -2927,7 +2931,16 @@ const FooterBubbles = {
     this._resize();
     this._spawn();
     window.addEventListener('resize', () => this._resize());
-    this._loop();
+    // Solo anima cuando el footer esta en pantalla
+    this._visible = false;
+    const footer = document.getElementById('main-footer');
+    if (footer && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { this._visible = e.isIntersecting; this._wake(); }).observe(footer);
+    }
+  },
+
+  _wake() {
+    if (!this.raf && !document.hidden && this._visible) this._loop();
   },
 
   _resize() {
@@ -2960,6 +2973,7 @@ const FooterBubbles = {
   },
 
   _loop() {
+    if (document.hidden || !this._visible) { this.raf = null; return; }
     this.raf = requestAnimationFrame(() => this._loop());
     if (!this.ctx) return;
     this.ctx.clearRect(0, 0, this.W, this.H);

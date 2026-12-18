@@ -1,0 +1,352 @@
+/* ============================================================
+   SOLARIS — Frutiger Aero (2004–2013)
+   Capa final: se carga despues del resto y solo sobrescribe estetica.
+   Vidrio pulido con reflejo, verde lima, aurora, footer Aero Dark Glass,
+   iconos con volumen y relieve tipografico.
+   ============================================================ */
+
+:root {
+  --font-aero: 'Segoe UI', 'Frutiger', 'Open Sans', 'Trebuchet MS', Tahoma, sans-serif;
+
+  --lime-1: #e9ffb0;
+  --lime-2: #a6ec3a;
+  --lime-3: #6cc417;
+  --lime-4: #4a9a0a;
+  --lime-border: rgba(60, 130, 0, 0.55);
+  --lime-glow: 0 3px 12px rgba(110, 200, 20, 0.45);
+
+  --aero-bevel: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(120,190,235,0.45), inset 1px 0 0 rgba(255,255,255,0.5), inset -1px 0 0 rgba(255,255,255,0.35);
+  --aero-shadow: 0 10px 28px rgba(20, 100, 190, 0.22), 0 2px 6px rgba(10, 70, 140, 0.14);
+  --aero-shadow-hover: 0 16px 38px rgba(20, 110, 200, 0.32), 0 4px 10px rgba(10, 70, 140, 0.18);
+  --text-emboss: 0 1px 0 rgba(255,255,255,0.85);
+}
+
+/* ── Tipografia humanista + relieve ─────────────────────── */
+body,
+body :is(h1,h2,h3,h4,h5,h6,p,span,a,div,button,input,select,textarea,label,strong,li,td,th,small):not(.ph):not([class*="ph-"]) {
+  font-family: var(--font-aero);
+}
+h2, h3, h4,
+.reviews-title, .section-title, .page-title {
+  letter-spacing: -0.005em;
+  text-shadow: var(--text-emboss);
+}
+body.dark h2, body.dark h3, body.dark h4,
+body.dark .reviews-title {
+  text-shadow: 0 1px 2px rgba(0, 20, 60, 0.7);
+}
+.brand-name { font-family: var(--font-aero); font-weight: 800; letter-spacing: 0.08em; }
+
+/* ── Fondo con profundidad: aurora Vista + bokeh ────────── */
+body {
+  background:
+    radial-gradient(ellipse 80% 45% at 15% 0%,   rgba(255,255,255,0.75) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 40% at 90% 100%, rgba(190,255,150,0.55) 0%, transparent 60%),
+    linear-gradient(165deg, #bfe9ff 0%, #8fd0f5 28%, #d6f6e0 62%, #b9ecb0 100%);
+  background-attachment: fixed;
+}
+body.dark {
+  background:
+    radial-gradient(ellipse 70% 40% at 20% 0%,   rgba(40,120,220,0.30) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(60,200,120,0.14) 0%, transparent 60%),
+    linear-gradient(165deg, #04122c 0%, #061b3d 55%, #04162a 100%);
+  background-attachment: fixed;
+}
+
+/* Ondas de aurora (capa fija detras del contenido) */
+.aurora-layer {
+  position: fixed; inset: 0;
+  z-index: 0; pointer-events: none; overflow: hidden;
+}
+.aurora-layer::before,
+.aurora-layer::after {
+  content: '';
+  position: absolute;
+  left: -25%; width: 150%; height: 55%;
+  border-radius: 50%;
+  will-change: transform;
+  opacity: 0.55;
+}
+.aurora-layer::before {
+  top: -12%;
+  background: linear-gradient(100deg, transparent 5%, rgba(255,255,255,0.85) 30%, rgba(120,220,255,0.55) 55%, rgba(170,255,140,0.45) 80%, transparent 95%);
+  transform: rotate(-6deg);
+  animation: auroraDrift 22s ease-in-out infinite alternate;
+}
+.aurora-layer::after {
+  bottom: -22%;
+  background: linear-gradient(80deg, transparent 5%, rgba(110,210,255,0.5) 30%, rgba(190,255,140,0.55) 60%, rgba(255,255,255,0.6) 85%, transparent 98%);
+  transform: rotate(5deg);
+  animation: auroraDrift 28s ease-in-out infinite alternate-reverse;
+}
+@keyframes auroraDrift {
+  from { transform: translateX(-4%) rotate(-6deg) scaleY(1); }
+  to   { transform: translateX( 4%) rotate(-3deg) scaleY(1.15); }
+}
+body.dark .aurora-layer::before,
+body.dark .aurora-layer::after { opacity: 0.18; }
+
+/* Burbujas translucidas y bokeh */
+.bubble-field { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.bubble-field span {
+  position: absolute; bottom: -90px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255,255,255,0.95) 0 8%, rgba(255,255,255,0) 22%),
+    radial-gradient(circle at 50% 55%, rgba(170,230,255,0.10) 40%, rgba(120,210,255,0.38) 100%);
+  border: 1px solid rgba(255,255,255,0.6);
+  box-shadow: inset 0 -6px 12px rgba(100,200,255,0.25), 0 2px 10px rgba(80,170,230,0.15);
+  animation: bubbleRise linear infinite;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+.bubble-field span:nth-child(1) { left:  6%; width: 46px; height: 46px; animation-duration: 26s; animation-delay: -4s; }
+.bubble-field span:nth-child(2) { left: 18%; width: 22px; height: 22px; animation-duration: 19s; animation-delay: -11s; }
+.bubble-field span:nth-child(3) { left: 33%; width: 70px; height: 70px; animation-duration: 34s; animation-delay: -18s; }
+.bubble-field span:nth-child(4) { left: 52%; width: 30px; height: 30px; animation-duration: 23s; animation-delay: -2s; }
+.bubble-field span:nth-child(5) { left: 68%; width: 56px; height: 56px; animation-duration: 30s; animation-delay: -14s; }
+.bubble-field span:nth-child(6) { left: 82%; width: 26px; height: 26px; animation-duration: 21s; animation-delay: -8s; }
+.bubble-field span:nth-child(7) { left: 93%; width: 40px; height: 40px; animation-duration: 28s; animation-delay: -21s; }
+@keyframes bubbleRise {
+  0%   { transform: translateY(0) translateX(0);       opacity: 0; }
+  8%   { opacity: 0.85; }
+  50%  { transform: translateY(-55vh) translateX(14px); }
+  92%  { opacity: 0.7; }
+  100% { transform: translateY(-115vh) translateX(-10px); opacity: 0; }
+}
+body.dark .bubble-field { opacity: 0.45; }
+
+/* Destellos bokeh grandes y suaves */
+body::before {
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,0.35) 0 6%, transparent 7%),
+    radial-gradient(circle at 70% 20%, rgba(190,255,150,0.30) 0 9%, transparent 10%),
+    radial-gradient(circle at 85% 65%, rgba(255,255,255,0.28) 0 5%, transparent 6%),
+    radial-gradient(circle at 10% 80%, rgba(140,220,255,0.30) 0 8%, transparent 9%),
+    radial-gradient(circle, rgba(150,230,255,0.22) 0%, transparent 70%);
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  filter: blur(3px);
+}
+
+/* ── Vidrio pulido con reflejo especular ─────────────────── */
+/* Superficies grandes: vidrio suave con degradado y bisel */
+.glass, .glass-strong {
+  background: linear-gradient(180deg, rgba(255,255,255,0.80) 0%, rgba(240,251,255,0.58) 100%);
+  border: 1px solid rgba(255,255,255,0.92);
+  box-shadow: var(--aero-shadow), var(--aero-bevel);
+}
+/* Tarjetas: vidrio pulido con corte brillante a mitad */
+.product-card, .review-card, .auth-card, .cart-summary, .installments-card {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.80) 0%, rgba(255,255,255,0.54) 49.5%, rgba(205,238,255,0.42) 50%, rgba(235,250,255,0.66) 100%);
+  border: 1px solid rgba(255,255,255,0.92);
+  box-shadow: var(--aero-shadow), var(--aero-bevel);
+}
+/* Reflejo especular curvo sobre la mitad superior */
+.review-card::after, .auth-card::after, .cart-summary::after, .installments-card::after {
+  content: '';
+  position: absolute; left: 0; right: 0; top: 0; height: 50%;
+  border-radius: inherit;
+  border-bottom-left-radius: 60% 18%;
+  border-bottom-right-radius: 60% 18%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.50) 0%, rgba(255,255,255,0.10) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.review-card::before { display: none; }
+.review-card > *, .auth-card > *, .cart-summary > *, .installments-card > * { position: relative; z-index: 1; }
+.product-card:hover, .review-card:hover { box-shadow: var(--aero-shadow-hover), var(--aero-bevel); }
+
+body.dark .glass, body.dark .glass-strong {
+  background: linear-gradient(180deg, rgba(90,150,225,0.28) 0%, rgba(14,40,88,0.62) 100%);
+  border-color: rgba(150,200,255,0.30);
+  box-shadow: 0 10px 28px rgba(0,10,40,0.5), inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(0,0,0,0.3);
+}
+body.dark .product-card, body.dark .review-card, body.dark .auth-card,
+body.dark .cart-summary, body.dark .installments-card {
+  background:
+    linear-gradient(180deg, rgba(120,175,240,0.28) 0%, rgba(40,80,150,0.24) 49.5%, rgba(8,24,60,0.52) 50%, rgba(12,34,78,0.60) 100%);
+  border-color: rgba(150,200,255,0.30);
+  box-shadow: 0 10px 28px rgba(0,10,40,0.5), inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(0,0,0,0.3);
+}
+body.dark .review-card::after, body.dark .auth-card::after,
+body.dark .cart-summary::after, body.dark .installments-card::after {
+  background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.02));
+}
+
+/* ── Verde lima en acciones principales ──────────────────── */
+.btn-aero.btn-success,
+.btn-aqua-cart,
+.footer-btn-primary {
+  background: linear-gradient(180deg, var(--lime-1) 0%, #c6f56a 46%, var(--lime-2) 50%, var(--lime-3) 100%) !important;
+  border: 1px solid var(--lime-border) !important;
+  color: #1d4300 !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+  box-shadow: var(--lime-glow), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(60,130,0,0.35);
+}
+.btn-aero.btn-success:hover,
+.btn-aqua-cart:hover,
+.footer-btn-primary:hover {
+  filter: brightness(1.06) saturate(1.1);
+  box-shadow: 0 5px 18px rgba(110,200,20,0.6), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(60,130,0,0.35);
+}
+.btn-aero.btn-lg:not(.btn-success):not(.btn-danger) {
+  background: linear-gradient(180deg, var(--lime-1) 0%, #c6f56a 46%, var(--lime-2) 50%, var(--lime-3) 100%);
+  border-color: var(--lime-border);
+  color: #1d4300;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+}
+.badge-aero {
+  background: linear-gradient(180deg, #d4ff7a 0%, var(--lime-2) 50%, var(--lime-3) 100%);
+  color: #1d4300;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+  border: 1px solid var(--lime-border);
+  box-shadow: 0 2px 6px rgba(80,160,10,0.35), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+.badge-count {
+  background: linear-gradient(180deg, #d4ff7a, var(--lime-3)) !important;
+  color: #1d4300 !important;
+  border: 1px solid var(--lime-border);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 4px rgba(60,130,0,0.4);
+}
+.brand-name { background-image: linear-gradient(135deg, #0a63c8 0%, #12a8e6 55%, #6cc417 100%); }
+
+/* ── Iconografia con volumen ─────────────────────────────── */
+.review-avatar, .profile-avatar {
+  background: radial-gradient(circle at 32% 25%, #ffffff 0 14%, #bfeaff 15% 42%, #3aa6e8 78%, #0b6bbf 100%);
+  border: 1px solid rgba(0,90,170,0.55);
+  color: #05437f;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+  box-shadow: 0 3px 8px rgba(0,100,190,0.35), inset 0 1px 1px rgba(255,255,255,0.95), inset 0 -3px 6px rgba(0,90,170,0.25);
+}
+.review-stars {
+  background: linear-gradient(180deg, #fff3a6 0%, #ffc61a 48%, #f08a00 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(150,80,0,0.45)) drop-shadow(0 1px 2px rgba(240,160,0,0.4));
+}
+.review-quote-icon {
+  background: linear-gradient(180deg, #ffffff 0%, #7fd2ff 45%, #1b8fe0 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  opacity: 0.95;
+  filter: drop-shadow(0 1px 1px rgba(0,90,170,0.55));
+}
+.review-city .ph, .review-product .ph,
+.review-city i, .review-product i {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 17px; height: 17px; flex-shrink: 0;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  color: #fff;
+  background: linear-gradient(180deg, #8fe0ff 0%, #1b9de6 50%, #0a6fc2 100%);
+  border: 1px solid rgba(0,90,170,0.5);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 3px rgba(0,100,190,0.35);
+}
+.review-product .ph, .review-product i {
+  background: linear-gradient(180deg, #e9ffb0 0%, var(--lime-2) 50%, var(--lime-3) 100%);
+  color: #2b5c00; border-color: var(--lime-border);
+}
+.star-row, .reviews-star-row, .reviews-stars-total {
+  filter: drop-shadow(0 1px 0 rgba(150,80,0,0.4)) drop-shadow(0 1px 2px rgba(240,160,0,0.35));
+}
+
+/* ── Resenas: misma altura y base alineada ───────────────── */
+.reviews-track { align-items: stretch; }
+.review-card { min-height: 236px; }
+.review-txt {
+  flex: 1 1 auto;
+  display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.review-card-bottom {
+  margin-top: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.review-card-top { min-width: 0; }
+.review-card-top > div:last-child { min-width: 0; flex: 1 1 auto; }
+.review-name, .review-city {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.review-city { display: flex; }
+.review-card-bottom > div:last-child {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0;
+}
+.review-stars { margin-left: 0; white-space: nowrap; }
+.review-product {
+  min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex;
+}
+
+/* ── Footer: Aero Dark Glass ─────────────────────────────── */
+#main-footer {
+  background:
+    radial-gradient(ellipse 60% 120% at 12% 0%, rgba(60,170,255,0.30) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 100% at 92% 10%, rgba(120,230,60,0.16) 0%, transparent 60%),
+    linear-gradient(180deg, #164a88 0%, #0b2f66 38%, #071d44 100%);
+  border-top: 1px solid rgba(255,255,255,0.65);
+  box-shadow: 0 -10px 30px rgba(20,100,190,0.25), inset 0 1px 0 rgba(255,255,255,0.45);
+  color: #e3f2ff;
+}
+/* Reflejo horizontal brillante en el borde superior */
+#main-footer::after {
+  height: 46px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.08) 70%, transparent 100%);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.footer-link { color: rgba(225,240,255,0.88); text-shadow: 0 1px 1px rgba(0,20,60,0.6); }
+.footer-link:hover { color: #d9ff8a; }
+.footer-link-title { color: #bff25a; text-shadow: 0 1px 1px rgba(0,20,60,0.6); }
+.footer-brand-desc, .footer-link-text { color: rgba(225,240,255,0.85); }
+.footer-logo-text {
+  font-family: var(--font-aero); letter-spacing: 0.08em; font-weight: 800;
+  background-image: linear-gradient(180deg, #ffffff 0%, #bfe8ff 50%, #d9ff8a 100%);
+  filter: drop-shadow(0 1px 1px rgba(0,20,60,0.7)) drop-shadow(0 0 10px rgba(120,210,255,0.5));
+}
+.footer-bottom-right { font-family: var(--font-aero); color: #d9ff8a; opacity: 0.9; }
+.footer-logo-badge {
+  background: linear-gradient(180deg, #e9ffb0, var(--lime-3));
+  color: #1d4300; border-color: var(--lime-border);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+}
+.footer-bottom {
+  color: rgba(215,235,255,0.82);
+  border-top: 1px solid rgba(255,255,255,0.18);
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(0,10,40,0.25));
+}
+.footer-watermark { opacity: 0.07; }
+.footer-social-pill {
+  background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(150,210,255,0.28) 50%, rgba(20,80,170,0.45) 100%);
+  border: 1px solid rgba(255,255,255,0.55);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 2px 6px rgba(0,30,80,0.4);
+}
+.footer-social-pill:hover { background: linear-gradient(180deg, #e9ffb0, var(--lime-3)); color: #1d4300; }
+body.dark #main-footer {
+  background:
+    radial-gradient(ellipse 60% 120% at 12% 0%, rgba(40,120,230,0.22) 0%, transparent 60%),
+    linear-gradient(180deg, #0a2250 0%, #05142f 50%, #030c1e 100%);
+}
+
+/* ── Accesibilidad y movil ───────────────────────────────── */
+@media (max-width: 768px) {
+  .bubble-field span:nth-child(n+5) { display: none; }
+  .review-card { width: 270px; min-height: 226px; }
+  .aurora-layer::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-layer::before, .aurora-layer::after, .bubble-field span { animation: none; }
+  .bubble-field span { opacity: 0.5; bottom: auto; }
+}
+
+/* ── Rendimiento ─────────────────────────────────────────── */
+/* 20+ tarjetas con backdrop-filter saturan la GPU; el fondo ya es casi opaco */
+.product-card, .review-card, .cart-item {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (max-width: 768px) {
+  .glass, .glass-strong { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+}

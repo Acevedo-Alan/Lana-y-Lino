@@ -11,7 +11,7 @@ const Pages = {
       <div class="auth-page">
         <div class="auth-card glass-strong animate-in">
           <h2>Bienvenido/a</h2>
-          <p class="subtitle">Inicia sesión en Lana &amp; Lino</p>
+          <p class="subtitle">Inicia sesión en SOLARIS</p>
 
           <div class="form-group">
             <label>Email</label>

@@ -169,7 +169,7 @@ const PaymentPage = {
         <div class="card-aero payment-success" style="max-width:480px;margin:0 auto">
           <div class="success-icon">✅</div>
           <h2>¡Pago aprobado con éxito!</h2>
-          <p>Gracias por tu compra en Lana &amp; Lino.<br>Recibirás un email con los detalles del pedido.</p>
+          <p>Gracias por tu compra en SOLARIS.<br>Recibirás un email con los detalles del pedido.</p>
           <button class="btn-aero btn-success btn-lg" onclick="Router.navigate('catalog')"
             style="margin-top:24px">
             Seguir comprando

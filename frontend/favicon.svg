@@ -15,8 +15,8 @@
   <!-- Aero shine overlay -->
   <rect width="32" height="16" rx="8" fill="url(#shine)"/>
   <rect width="32" height="8" rx="0" y="8" fill="url(#shine)"/>
-  <!-- L&L text -->
-  <text x="16" y="21" font-family="Georgia,serif" font-size="13" font-weight="700"
+  <!-- S -->
+  <text x="16" y="23" font-family="Georgia,serif" font-size="18" font-weight="700"
     fill="white" text-anchor="middle"
-    style="text-shadow:0 1px 2px rgba(0,0,0,0.3)">L&amp;L</text>
+    style="text-shadow:0 1px 2px rgba(0,0,0,0.3)">S</text>
 </svg>

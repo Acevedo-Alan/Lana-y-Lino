@@ -1,9 +1,9 @@
 /* ============================================
    FRUTIGER AERO — CSS Variables & Base Theme
-   Lana & Lino E-Commerce
+   SOLARIS E-Commerce
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Comfortaa:wght@400;600;700&display=swap');
+/* Fuentes: se cargan desde index.html (evita @import en cascada) */
 
 :root {
   /* === LIGHT MODE (Frutiger Aero) === */

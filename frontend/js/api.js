@@ -175,7 +175,7 @@ const Header = {
           </div>
         </div>
         <div class="header-brand">
-          <span class="brand-name" id="brand-link">Lana &amp; Lino</span>
+          <span class="brand-name" id="brand-link">SOLARIS</span>
         </div>
         <div class="header-right">
           <button class="icon-btn" id="theme-btn" title="Cambiar tema">🌙</button>
@@ -588,7 +588,7 @@ const Payment = {
           <div class="card-aero payment-success" style="max-width:480px;margin:0 auto">
             <div class="success-icon">&#9989;</div>
             <h2>Pago aprobado con exito!</h2>
-            <p>Gracias por tu compra en Lana &amp; Lino.</p>
+            <p>Gracias por tu compra en SOLARIS.</p>
             <button class="btn-aero btn-success btn-lg" id="ps-btn" style="margin-top:24px">Seguir comprando</button>
           </div>
         </div>`;
@@ -607,7 +607,7 @@ const AuthPages = {
       <div class="auth-page">
         <div class="auth-card glass-strong animate-in">
           <h2>Bienvenido/a</h2>
-          <p class="subtitle">Inicia sesion en Lana &amp; Lino</p>
+          <p class="subtitle">Inicia sesion en SOLARIS</p>
           <div class="form-group"><label>Email</label><input class="input-aero" type="email" id="li-em" placeholder="tu@email.com"/></div>
           <div class="form-group"><label>Contrasena</label><input class="input-aero" type="password" id="li-pw" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"/></div>
           <button class="btn-aero btn-success btn-lg" id="li-btn" style="width:100%;justify-content:center;margin-top:8px">&#128273; Ingresar</button>
