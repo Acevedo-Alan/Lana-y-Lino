@@ -318,6 +318,7 @@
   padding: 78px 40px 60px;
   max-width: 1160px;
   margin: 0 auto;
+  min-width: 0; /* en el flex de #app no debe crecer por el contenido (breadcrumb largo) */
 }
 
 .product-detail-grid {

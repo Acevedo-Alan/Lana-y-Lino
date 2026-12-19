@@ -1701,16 +1701,17 @@ const Product = {
       <div class="product-detail-page animate-in">
         <!-- Breadcrumb -->
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a class="breadcrumb-item" id="bc-home">
-            <i class="ph ph-house"></i> Inicio
+          <a class="breadcrumb-item" id="bc-home" href="#">
+            <span class="bc-home-icon" aria-hidden="true"><i class="ph ph-house"></i></span>
+            <span class="bc-label">Inicio</span>
           </a>
-          <span class="breadcrumb-sep"><i class="ph ph-caret-right"></i></span>
-          <a class="breadcrumb-item" id="bc-cat">
-            ${esc(first.categoria || 'Productos')}
+          <span class="breadcrumb-sep" aria-hidden="true">&rsaquo;</span>
+          <a class="breadcrumb-item" id="bc-cat" href="#">
+            <span class="bc-label">${esc(first.categoria || 'Productos')}</span>
           </a>
-          <span class="breadcrumb-sep"><i class="ph ph-caret-right"></i></span>
-          <span class="breadcrumb-item breadcrumb-current">
-            ${esc(first.producto)}
+          <span class="breadcrumb-sep" aria-hidden="true">&rsaquo;</span>
+          <span class="breadcrumb-item breadcrumb-current" aria-current="page" title="${esc(first.producto)}">
+            <span class="bc-label">${esc(first.producto)}</span>
           </span>
         </nav>
         <div class="product-detail-grid">
@@ -1776,8 +1777,8 @@ const Product = {
         </div>
       </div>`;
     // Breadcrumb navigation
-    el('bc-home') && (el('bc-home').onclick = () => Router.go('catalog'));
-    el('bc-cat')  && (el('bc-cat').onclick  = () => Router.go('catalog', { catName: first.categoria }));
+    el('bc-home') && (el('bc-home').onclick = e => { e.preventDefault(); Router.go('catalog'); });
+    el('bc-cat')  && (el('bc-cat').onclick  = e => { e.preventDefault(); Router.go('catalog', { catName: first.categoria }); });
     el('pd-edit-btn') && (el('pd-edit-btn').onclick = () => {
       Router.go('admin');
       setTimeout(() => {
