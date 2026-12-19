@@ -1610,12 +1610,12 @@ const Catalog = {
           <button class="fav-btn ${fav?'active':''}" data-fid="${p.idProducto}"><i class="ph ${fav?'ph-heart-fill fav-active':'ph-heart'}"></i></button>
           ${noStock ? '<div class="no-stock-badge">Sin stock</div>' : ''}
           ${isLow   ? '<div class="low-stock-badge"><i class="ph ph-fire"></i> Últimas unidades</div>' : ''}
+          ${p.genero ? `<span class="gender-chip">${esc(p.genero)}</span>` : ''}
         </div>
         <div class="product-card-body">
           <div class="product-card-category">${esc(p.categoria||'')}</div>
           <div class="product-card-name">${esc(p.producto)}</div>
           <div class="product-card-desc">${esc(p.descripcion||'')}</div>
-          ${p.genero ? `<span class="badge-aero">${esc(p.genero)}</span>` : ''}
         </div>
         <div class="product-card-footer">
           <span class="product-price">${price(p.precio)}</span>
