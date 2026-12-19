@@ -827,9 +827,20 @@ const Header = {
   // para que el menú nunca quede mostrando una categoría distinta a la que se ve.
   _syncActiveCat(cat) {
     const actual = (cat || '').toLowerCase();
+    let activo = null;
     document.querySelectorAll('.hcat-item').forEach(btn => {
-      btn.classList.toggle('active', (btn.dataset.cat || '').toLowerCase() === actual);
+      const on = (btn.dataset.cat || '').toLowerCase() === actual;
+      btn.classList.toggle('active', on);
+      if (on) activo = btn;
     });
+    // La barra de categorias scrollea en horizontal: deja a la vista la categoria activa
+    const inner = el('hcat-inner');
+    if (inner && activo) {
+      // Desplazamiento minimo: solo lo necesario para que el item activo quede visible
+      const izq = activo.offsetLeft, der = izq + activo.offsetWidth;
+      if (der > inner.scrollLeft + inner.clientWidth) inner.scrollLeft = der - inner.clientWidth + 6;
+      else if (izq < inner.scrollLeft) inner.scrollLeft = Math.max(0, izq - 6);
+    }
   },
 
   _buildCatBar(cats) {
@@ -839,7 +850,7 @@ const Header = {
       hinner.innerHTML =
         `<button class="hcat-item" data-cat="">Todo</button>` +
         cats.map(cat => `<button class="hcat-item" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('');
-      const activeCat = (Router.params && Router.params.catName) || '';
+      const activeCat = (Router.params && Router.params.catName) || (Router.page === 'product' ? Product.cat : '') || '';
       hinner.querySelectorAll('.hcat-item').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.cat === activeCat);
         btn.onclick = () => {
@@ -1681,6 +1692,7 @@ const Catalog = {
 const RATES = { 1:1, 3:1.08, 6:1.18, 9:1.28, 12:1.40 };
 const Product = {
   selInv: null,
+  cat: '',
   async render(id) {
     if (!id) { Router.go('catalog'); return; }
     let items = [];
@@ -1696,6 +1708,18 @@ const Product = {
     items.forEach(it => { if (!byColor[it.color]) byColor[it.color]=[]; byColor[it.color].push(it); });
     // Update title with actual product name
     document.title = `SOLARIS — ${first.producto}`;
+
+    // Colores, talle unico y calculo de cuotas
+    const colors = Object.keys(byColor);
+    const talles = new Set(items.map(i => String(i.talle || '').trim().toLowerCase()));
+    const singleSize = talles.size === 1;
+    const t0 = String(items[0].talle || '').trim();
+    const singleLabel = (!t0 || /^(u|[uú]nico|[uú]nica|talle [uú]nico|os|one ?size|t[uú])$/i.test(t0)) ? 'Talle único' : 'Talle ' + t0;
+    const instHTML = n => n === 1
+      ? `<span class="inst-label">Contado</span><strong>${price(first.precio)}</strong>`
+      : `<span class="inst-label">${n} cuotas de</span><strong>${price((first.precio * RATES[n]) / n)}</strong>`;
+    const colorStock = c => byColor[c].reduce((s, it) => s + (it.stock || 0), 0);
+    Product.cat = first.categoria || '';
 
     el('app').innerHTML = `
       <div class="product-detail-page animate-in">
@@ -1728,36 +1752,32 @@ const Product = {
             </div>
             <p class="product-detail-desc">${esc(first.descripcion||'')}</p>
             <div class="product-detail-price">${price(first.precio)}</div>
-            <div>
-              <div class="sizes-label">Color y Talle</div>
-              ${Object.entries(byColor).map(([color, citems]) => `
-                <div style="margin-bottom:14px">
-                  <div class="product-card-color" style="margin-bottom:8px">
-                    <span class="color-dot" style="background:${colorHex(color)}"></span>
-                    <span>${esc(color)}</span>
-                  </div>
-                  <div class="sizes-grid">
-                    ${citems.map(it => `
-                      <button class="size-btn ${it.stock===0?'no-stock':''} ${it.stock>0&&it.stock<3?'low-stock':''}"
-                        data-inv="${it.idInventario}" data-stock="${it.stock}"
-                        data-color="${esc(color)}" data-talle="${esc(it.talle)}"
-                        ${it.stock===0?'disabled':''}
-                        title="${it.stock===0?'Sin stock':it.stock<3?'¡Últimas '+it.stock+' unidades!':''}">
-                        ${esc(it.talle)}
-                        ${it.stock>0&&it.stock<3?'<span class="size-low-dot"></span>':''}
-                      </button>`).join('')}
-                  </div>
-                </div>`).join('')}
+            <div class="pd-options">
+              <div class="pd-opt-row">
+                <span class="pd-opt-label">Color</span>
+                <div class="pd-chips" id="pd-colors" role="radiogroup" aria-label="Color">
+                  ${colors.map(c => `
+                    <button type="button" class="color-chip" role="radio" aria-checked="false" data-color="${esc(c)}" ${colorStock(c)===0?'disabled title="Sin stock"':''}>
+                      <span class="color-dot" style="background:${colorHex(c)}"></span>${esc(c)}
+                    </button>`).join('')}
+                </div>
+              </div>
+              <div class="pd-opt-row">
+                <span class="pd-opt-label">Talle</span>
+                <div class="sizes-grid" id="pd-sizes"></div>
+              </div>
             </div>
             <div id="pd-sel-info"></div>
             <div class="installments-card glass">
               <div class="installments-title"><i class="ph ph-credit-card"></i> Calculadora de cuotas</div>
-              <div class="installments-options">
-                ${Object.keys(RATES).map(n=>`<button class="installment-btn ${n=='1'?'active':''}" data-n="${n}">${n}x</button>`).join('')}
+              <div class="installments-body">
+                <div class="installments-options">
+                  ${Object.keys(RATES).map(n=>`<button class="installment-btn ${n=='1'?'active':''}" data-n="${n}">${n}x</button>`).join('')}
+                </div>
+                <div class="installment-result" id="pd-inst" aria-live="polite">${instHTML(1)}</div>
               </div>
-              <div class="installment-result" id="pd-inst">${price(first.precio)} contado</div>
             </div>
-            <div class="flex gap-12" style="margin-top:4px;align-items:center;flex-wrap:wrap">
+            <div class="pd-actions">
               <div class="qty-selector glass" style="display:flex;align-items:center;border-radius:20px;overflow:hidden;border:1px solid var(--glass-border)">
                 <button class="qty-btn" id="qty-minus" style="width:36px;height:36px;background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--text-secondary);display:flex;align-items:center;justify-content:center" ${totalStock===0?'disabled':''}>
                   <i class="ph ph-minus"></i>
@@ -1770,12 +1790,19 @@ const Product = {
               <button class="btn-aqua-cart" id="pd-cart" ${totalStock===0?'disabled':''}>
                 <i class="ph ph-shopping-cart"></i> ${totalStock===0?'Sin stock':'Agregar al carrito'}
               </button>
-              <button class="btn-aero btn-lg" id="pd-fav"><i class="ph ph-heart"></i> Favorito</button>
+              <button type="button" class="pd-fav-btn" id="pd-fav" title="Agregar a favoritos" aria-label="Agregar a favoritos"><i class="ph ph-heart"></i></button>
             </div>
-            <div id="pd-hint" style="font-size:.78rem;color:var(--text-muted);margin-top:4px">${totalStock>0?'Selecciona un talle y cantidad':''}  </div>
+            <div id="pd-hint" class="pd-hint">${totalStock>0?'Seleccioná un talle y cantidad':''}</div>
+            <ul class="pd-perks">
+              <li><span class="pd-perk-ico"><i class="ph ph-truck"></i></span><span><strong>Envío gratis</strong> en compras desde $20.000 a todo el país</span></li>
+              <li><span class="pd-perk-ico"><i class="ph ph-credit-card"></i></span><span><strong>Hasta 12 cuotas</strong> con tarjeta</span></li>
+              <li><span class="pd-perk-ico"><i class="ph ph-whatsapp-logo"></i></span><span><strong>Cambios y consultas</strong> por WhatsApp</span></li>
+            </ul>
           </div>
         </div>
       </div>`;
+    // La navbar marca la categoria del producto (no 'Todo')
+    Header._syncActiveCat(first.categoria || '');
     // Breadcrumb navigation
     el('bc-home') && (el('bc-home').onclick = e => { e.preventDefault(); Router.go('catalog'); });
     el('bc-cat')  && (el('bc-cat').onclick  = e => { e.preventDefault(); Router.go('catalog', { catName: first.categoria }); });
@@ -1820,29 +1847,53 @@ const Product = {
       else Toast.show('No hay mas stock disponible', 'info');
     });
 
-    // Sizes
-    document.querySelectorAll('.size-btn:not([disabled])').forEach(b => b.onclick = () => {
-      document.querySelectorAll('.size-btn').forEach(x=>x.classList.remove('selected'));
-      b.classList.add('selected');
-      const invId = parseInt(b.dataset.inv);
-      const invStock = parseInt(b.dataset.stock);
-      this.selInv = { id: invId, stock: invStock, color: b.dataset.color, talle: b.dataset.talle };
-      // Show low stock warning in hint
-      if (invStock > 0 && invStock < 3) {
-        el('pd-hint').innerHTML = '<span style="color:#e65100;font-weight:800;font-size:.82rem"><i class="ph ph-warning"></i> ¡Últimas ' + invStock + ' unidades!</span>';
-      }
-      el('pd-sel-info').innerHTML = `<div class="stock-badge ${this.selInv.stock>0?'in-stock':'out-stock'}">${this.selInv.stock>0?'<i class="ph ph-check-circle"></i> Stock: '+this.selInv.stock+' unidades':'<i class="ph ph-x-circle"></i> Sin stock'}</div>`;
+    // Color y talle: dos filas; los talles dependen del color elegido
+    const selectInv = (it, color) => {
+      this.selInv = { id: it.idInventario, stock: it.stock, color, talle: it.talle };
+      el('pd-sel-info').innerHTML = `<div class="stock-badge ${it.stock>0?'in-stock':'out-stock'}">${it.stock>0?'<i class="ph ph-check-circle"></i> Stock: '+it.stock+(it.stock===1?' unidad':' unidades'):'<i class="ph ph-x-circle"></i> Sin stock'}</div>`;
       el('pd-hint').textContent = '';
-      // Reset qty and clamp to new stock
       qty = 1; updateQtyDisplay();
-    });
+    };
+    const renderSizes = color => {
+      const box = el('pd-sizes');
+      const list = byColor[color] || [];
+      if (singleSize) {
+        box.innerHTML = `<span class="size-single"><i class="ph ph-ruler"></i> ${esc(singleLabel)}</span>`;
+        if (list[0]) selectInv(list[0], color);
+        return;
+      }
+      box.innerHTML = list.map(it => `
+        <button class="size-btn ${it.stock===0?'no-stock':''} ${it.stock>0&&it.stock<3?'low-stock':''}"
+          data-inv="${it.idInventario}" ${it.stock===0?'disabled':''}
+          title="${it.stock===0?'Sin stock':it.stock<3?'¡Últimas '+it.stock+' unidades!':''}">
+          ${esc(it.talle)}
+          ${it.stock>0&&it.stock<3?'<span class="size-low-dot"></span>':''}
+        </button>`).join('');
+      box.querySelectorAll('.size-btn:not([disabled])').forEach(b => b.onclick = () => {
+        box.querySelectorAll('.size-btn').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+        const it = list.find(i => String(i.idInventario) === b.dataset.inv);
+        if (it) selectInv(it, color);
+      });
+    };
+    const selectColor = color => {
+      this.selInv = null;
+      el('pd-sel-info').innerHTML = '';
+      el('pd-hint').textContent = totalStock > 0 ? 'Seleccioná un talle y cantidad' : '';
+      document.querySelectorAll('#pd-colors .color-chip').forEach(ch => {
+        const on = ch.dataset.color === color;
+        ch.classList.toggle('selected', on);
+        ch.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      renderSizes(color);
+    };
+    document.querySelectorAll('#pd-colors .color-chip:not([disabled])').forEach(ch => ch.onclick = () => selectColor(ch.dataset.color));
+    selectColor(colors.find(c => colorStock(c) > 0) || colors[0]);
     // Installments
     document.querySelectorAll('.installment-btn').forEach(b => b.onclick = () => {
       document.querySelectorAll('.installment-btn').forEach(x=>x.classList.remove('active'));
       b.classList.add('active');
-      const n = parseInt(b.dataset.n);
-      const cuota = (first.precio * RATES[n]) / n;
-      el('pd-inst').textContent = n===1 ? price(first.precio)+' contado' : n+' cuotas de '+price(cuota);
+      el('pd-inst').innerHTML = instHTML(parseInt(b.dataset.n));
     });
     // Add to cart
     el('pd-cart').onclick = async () => {
@@ -1874,7 +1925,13 @@ const Product = {
       btn.className = 'btn-aqua-cart';
       btn.innerHTML = '<i class="ph ph-shopping-cart"></i> Agregar al carrito';
     };
-    // Favorites
+    // Favorites (boton circular solo con icono)
+    const setFavUI = on => {
+      const b = el('pd-fav'); if (!b) return;
+      b.innerHTML = on ? '<i class="ph ph-heart-fill fav-active"></i>' : '<i class="ph ph-heart"></i>';
+      b.classList.toggle('active', on);
+      b.title = b.ariaLabel = on ? 'Quitar de favoritos' : 'Agregar a favoritos';
+    };
     el('pd-fav').onclick = async () => {
       if (!Session.loggedIn()) { Toast.show('Inicia sesion para agregar a favoritos','error'); return; }
       const u = Session.user();
@@ -1883,8 +1940,8 @@ const Product = {
         const ids = fr.codigo===200 ? fr.payload.map(f=>f.idProducto) : [];
         const isFav = ids.includes(parseInt(id));
         let r;
-        if (isFav) { r = await API.removeFavorite(u.id_usuario, parseInt(id)); if(r.codigo===200){el('pd-fav').innerHTML='<i class="ph ph-heart"></i> Favorito'; Toast.show('Eliminado de favoritos','info'); Header._favCount();} }
-        else        { r = await API.addFavorite(parseInt(id), u.id_usuario);   if(r.codigo===200){el('pd-fav').innerHTML='<i class="ph ph-heart-fill fav-active"></i> En favoritos'; Toast.show('Agregado a favoritos','success'); Header._favCount();} }
+        if (isFav) { r = await API.removeFavorite(u.id_usuario, parseInt(id)); if(r.codigo===200){setFavUI(false); Toast.show('Eliminado de favoritos','info'); Header._favCount();} }
+        else        { r = await API.addFavorite(parseInt(id), u.id_usuario);   if(r.codigo===200){setFavUI(true); Toast.show('Agregado a favoritos','success'); Header._favCount();} }
       } catch(e) { Toast.show('Error','error'); }
     };
     // Set fav btn state
@@ -1892,7 +1949,7 @@ const Product = {
       const u = Session.user();
       API.getFavorites(u.id_usuario).then(r => {
         if (r.codigo===200 && r.payload.map(f=>f.idProducto).includes(parseInt(id)))
-          el('pd-fav').innerHTML = '<i class="ph ph-heart-fill fav-active"></i> En favoritos';
+          setFavUI(true);
       }).catch(()=>{});
     }
   }

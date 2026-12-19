@@ -371,3 +371,12 @@ img, svg, video { max-width: 100%; display: block; }
     text-align: center;
   }
 }
+
+/* ── Detalle de producto en pantallas chicas: comprar ocupa todo el ancho ── */
+@media (max-width: 480px) {
+  .pd-actions { flex-wrap: wrap; }
+  .pd-actions .btn-aqua-cart { order: 3; flex: 1 1 100%; }
+  .pd-fav-btn { margin-left: auto; }
+  .pd-opt-row { align-items: flex-start; }
+  .pd-opt-label { padding-top: 8px; }
+}
