@@ -1,1 +1,0 @@
-/* Footer lo renderiza en index.html */

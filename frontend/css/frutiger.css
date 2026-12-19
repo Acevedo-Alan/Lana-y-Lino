@@ -26,8 +26,11 @@ body,
 body :is(h1,h2,h3,h4,h5,h6,p,span,a,div,button,input,select,textarea,label,strong,li,td,th,small):not(.ph):not([class*="ph-"]) {
   font-family: var(--font-aero);
 }
-h2, h3, h4,
-.reviews-title, .section-title, .page-title {
+h2,
+h3,
+h4,
+.reviews-title,
+.section-title {
   letter-spacing: -0.005em;
   text-shadow: var(--text-emboss);
 }
@@ -156,7 +159,17 @@ body::before {
 }
 .review-card::before { display: none; }
 .review-card > *, .auth-card > *, .cart-summary > *, .installments-card > * { position: relative; z-index: 1; }
-.product-card:hover, .review-card:hover { box-shadow: var(--aero-shadow-hover), var(--aero-bevel); }
+/* Sombra de hover en pseudo-elemento: solo se anima opacity (compositor) */
+.product-card { isolation: isolate; }
+.product-card::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit; pointer-events: none;
+  box-shadow: var(--aero-shadow-hover);
+  opacity: 0; transition: opacity 0.22s ease;
+}
+.product-card:hover::before { opacity: 1; }
+.product-card:hover { box-shadow: var(--aero-shadow), var(--aero-bevel); }
+.review-card:hover { box-shadow: var(--aero-shadow-hover), var(--aero-bevel); }
 
 body.dark .glass, body.dark .glass-strong {
   background: linear-gradient(180deg, rgba(90,150,225,0.28) 0%, rgba(14,40,88,0.62) 100%);
@@ -196,13 +209,6 @@ body.dark .cart-summary::after, body.dark .installments-card::after {
   border-color: var(--lime-border);
   color: #1d4300;
   text-shadow: 0 1px 0 rgba(255,255,255,0.7);
-}
-.badge-aero {
-  background: linear-gradient(180deg, #d4ff7a 0%, var(--lime-2) 50%, var(--lime-3) 100%);
-  color: #1d4300;
-  text-shadow: 0 1px 0 rgba(255,255,255,0.6);
-  border: 1px solid var(--lime-border);
-  box-shadow: 0 2px 6px rgba(80,160,10,0.35), inset 0 1px 0 rgba(255,255,255,0.9);
 }
 .badge-count {
   background: linear-gradient(180deg, #d4ff7a, var(--lime-3)) !important;
@@ -248,7 +254,8 @@ body.dark .cart-summary::after, body.dark .installments-card::after {
   background: linear-gradient(180deg, #e9ffb0 0%, var(--lime-2) 50%, var(--lime-3) 100%);
   color: #2b5c00; border-color: var(--lime-border);
 }
-.star-row, .reviews-star-row, .reviews-stars-total {
+.reviews-star-row,
+.reviews-stars-total {
   filter: drop-shadow(0 1px 0 rgba(150,80,0,0.4)) drop-shadow(0 1px 2px rgba(240,160,0,0.35));
 }
 
@@ -330,15 +337,20 @@ body.dark #main-footer {
     linear-gradient(180deg, #0a2250 0%, #05142f 50%, #030c1e 100%);
 }
 
-/* ── Accesibilidad y movil ───────────────────────────────── */
+/* ── Movimiento reducido: apaga lo decorativo ────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .bubble-field, #aero-canvas, .footer-bubbles-canvas { display: none !important; }
+}
 @media (max-width: 768px) {
   .bubble-field span:nth-child(n+5) { display: none; }
   .review-card { width: 270px; min-height: 226px; }
   .aurora-layer::after { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .aurora-layer::before, .aurora-layer::after, .bubble-field span { animation: none; }
-  .bubble-field span { opacity: 0.5; bottom: auto; }
 }
 
 /* ── Rendimiento ─────────────────────────────────────────── */
@@ -438,3 +450,11 @@ body.dark .gender-chip {
 .header-toggles .sku-icon-btn > svg { width: 22px; height: 22px; }
 .header-toggles .sound-btn > i,
 .header-toggles .sku-icon-btn > i { width: 20px; height: 20px; font-size: 20px; line-height: 20px; text-align: center; }
+
+/* ── Renderizado diferido (bajo el pliegue) ──────────────── */
+.reviews-section { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+#main-footer     { content-visibility: auto; contain-intrinsic-size: auto 360px; }
+
+/* ── Reserva de espacio para imagenes (evita CLS) ────────── */
+.feat-card-img { aspect-ratio: 1 / 1; }
+.cart-item-img, .fav-card-img { aspect-ratio: 1 / 1; object-fit: cover; }

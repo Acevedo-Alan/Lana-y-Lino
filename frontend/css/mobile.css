@@ -20,8 +20,7 @@ img, svg, video { max-width: 100%; display: block; }
 .payment-page,
 .auth-page,
 .admin-page,
-.profile-page,
-.favorites-page {
+.profile-page {
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
@@ -50,9 +49,11 @@ img, svg, video { max-width: 100%; display: block; }
 
   /* Page paddings — 52px header */
   .catalog-page, .product-detail-page { padding: 64px 14px 40px; }
-  .cart-page, .payment-page,
-  .auth-page, .admin-page,
-  .profile-page, .favorites-page      { padding: 66px 16px 36px; }
+  .cart-page,
+.payment-page,
+.auth-page,
+.admin-page,
+.profile-page { padding: 66px 16px 36px; }
 }
 
 /* ── ≤ 700px — Mobile ───────────────────────────────────── */
@@ -183,7 +184,6 @@ img, svg, video { max-width: 100%; display: block; }
   .product-card-body   { padding: 9px 9px 4px; }
   .product-card-footer { padding: 6px 9px 9px; }
   .product-price       { font-size: .92rem; }
-  .product-card-meta   { display: none; }
 
   /* ── Featured ── */
   .featured-section { display: none !important; }
@@ -204,11 +204,7 @@ img, svg, video { max-width: 100%; display: block; }
   .reviews-arrow       { display: none !important; }
 
   /* ── Footer ── */
-  .footer-inner       { grid-template-columns: 1fr; gap: 16px; padding: 0 14px; }
   #main-footer        { padding: 20px 0 14px; }
-  .footer-about-inner { padding: 0 14px; gap: 10px; flex-wrap: wrap; }
-  .footer-about-text  { display: none; }
-  .footer-stat-num    { font-size: .88rem; }
   .footer-bottom      { font-size: .68rem; padding: 12px 14px 0; }
 
   /* ── Canvas perf ── */
@@ -237,7 +233,6 @@ img, svg, video { max-width: 100%; display: block; }
     display: flex !important;
     flex-direction: column !important;
   }
-  .payment-card-fields { grid-template-columns: 1fr; }
   .form-row            { grid-template-columns: 1fr; }
 
   /* Admin */
@@ -372,8 +367,7 @@ img, svg, video { max-width: 100%; display: block; }
     padding: 6px 4px 6px 8px;
     font-size: .72rem;
   }
-  .filter-bar .btn-aero,
-  .filter-bar .btn-clear {
+  .filter-bar .btn-aero {
     flex: 1 1 100%;
     margin-left: 0 !important; /* el botón trae margin-left:auto inline */
     justify-content: center;

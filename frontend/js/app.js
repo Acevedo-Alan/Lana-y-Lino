@@ -15,6 +15,9 @@ const API_BASE = ['localhost', '127.0.0.1', ''].includes(location.hostname)
 // ============================================================
 // API
 // ============================================================
+// Preferencia del sistema: sin animaciones decorativas
+const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const API = {
   _token() { return localStorage.getItem('ll_token') || null; },
   _headers(auth) {
@@ -1449,28 +1452,25 @@ const Catalog = {
       </div>`;
     }).join('');
 
-    track.querySelectorAll('.feat-card').forEach(card => {
-      card.onclick = e => {
-        if (e.target.closest('.fav-btn')) return;
-        Router.go('product', { id: card.dataset.pid });
-      };
-    });
-    track.querySelectorAll('.fav-btn').forEach(btn => {
-      btn.onclick = async e => {
-        e.stopPropagation();
-        if (!Session.loggedIn()) { Toast.show('Inicia sesion para agregar favoritos','error'); return; }
-        const u = Session.user(); const pid = parseInt(btn.dataset.fid);
-        const isFav = this.favs.includes(pid);
-        try {
-          const r = isFav ? await API.removeFavorite(u.id_usuario,pid) : await API.addFavorite(pid,u.id_usuario);
-          if (r.codigo===200) {
-            if (isFav) { this.favs=this.favs.filter(f=>f!==pid); btn.innerHTML='<i class="ph ph-heart"></i>'; btn.classList.remove('active'); Toast.show('Eliminado de favoritos','info'); }
-            else       { this.favs.push(pid); btn.innerHTML='<i class="ph ph-heart-fill fav-active"></i>'; btn.classList.add('active'); Toast.show('Agregado a favoritos','success'); }
-            Header._favCount();
-          }
-        } catch(e) { Toast.show('Error','error'); }
-      };
-    });
+    // Delegacion de eventos en el carrusel
+    track.onclick = async ev => {
+      const card = ev.target.closest('.feat-card');
+      if (!card) return;
+      const btn = ev.target.closest('.fav-btn');
+      if (!btn) { Router.go('product', { id: card.dataset.pid }); return; }
+      ev.stopPropagation();
+      if (!Session.loggedIn()) { Toast.show('Inicia sesion para agregar favoritos','error'); return; }
+      const u = Session.user(); const pid = parseInt(btn.dataset.fid);
+      const isFav = this.favs.includes(pid);
+      try {
+        const r = isFav ? await API.removeFavorite(u.id_usuario,pid) : await API.addFavorite(pid,u.id_usuario);
+        if (r.codigo===200) {
+          if (isFav) { this.favs=this.favs.filter(f=>f!==pid); btn.innerHTML='<i class="ph ph-heart"></i>'; btn.classList.remove('active'); Toast.show('Eliminado de favoritos','info'); }
+          else       { this.favs.push(pid); btn.innerHTML='<i class="ph ph-heart-fill fav-active"></i>'; btn.classList.add('active'); Toast.show('Agregado a favoritos','success'); }
+          Header._favCount();
+        }
+      } catch(err) { Toast.show('Error','error'); }
+    };
   },
 
   _initCarousel() {
@@ -1500,7 +1500,7 @@ const Catalog = {
     const next = () => goTo(current + 1, 'next');
     const prev = () => goTo(current - 1, 'prev');
 
-    const startAuto = () => { timer = setInterval(next, 5000); };
+    const startAuto = () => { if (REDUCED_MOTION) return; clearInterval(timer); timer = setInterval(next, 5000); };
     const stopAuto  = () => { clearInterval(timer); };
 
     // Init first slide
@@ -1623,44 +1623,55 @@ const Catalog = {
         </div>
       </div>`;
     }).join('');
-    grid.querySelectorAll('[data-goto]').forEach(b => b.onclick = e => {
-      e.stopPropagation();
-      // Small fly from card image before navigating
-      const card = b.closest('.product-card');
-      const img  = card && card.querySelector('img');
-      if (img) {
-        const r = img.getBoundingClientRect();
-        const clone = document.createElement('img');
-        clone.src = img.src;
-        clone.className = 'fly-img';
-        clone.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:var(--radius-lg)`;
-        document.body.appendChild(clone);
-        clone.animate([
-          { opacity:1, transform:'scale(1)' },
-          { opacity:0, transform:'scale(0.95) translateY(-8px)' }
-        ], { duration:220, easing:'ease-in', fill:'forwards' }).onfinish = () => {
-          clone.remove();
-          Router.go('product', { id: b.dataset.goto });
-        };
-      } else {
-        Router.go('product', { id: b.dataset.goto });
+    // Delegacion de eventos: un unico handler en el contenedor (se reasigna, nunca se acumula)
+    grid.onclick = async ev => {
+      const favBtn = ev.target.closest('.fav-btn');
+      const goBtn  = ev.target.closest('[data-goto]');
+      const card   = ev.target.closest('.product-card');
+      if (!card || !grid.contains(card)) return;
+
+      if (favBtn) {
+        ev.stopPropagation();
+        if (!Session.loggedIn()) { Toast.show('Inicia sesion para agregar favoritos','error'); Router.go('login'); return; }
+        const u = Session.user(); const pid = parseInt(favBtn.dataset.fid);
+        const isFav = this.favs.includes(pid);
+        try {
+          const r = isFav ? await API.removeFavorite(u.id_usuario, pid) : await API.addFavorite(pid, u.id_usuario);
+          if (r.codigo === 200) {
+            if (isFav) { this.favs = this.favs.filter(f=>f!==pid); favBtn.innerHTML='<i class="ph ph-heart"></i>'; favBtn.classList.remove('active'); Toast.show('Eliminado de favoritos','info'); }
+            else       { this.favs.push(pid); favBtn.innerHTML='<i class="ph ph-heart-fill fav-active"></i>'; favBtn.classList.add('active'); Toast.show('Agregado a favoritos','success'); Sound.play('favorite'); }
+            Header._favCount();
+          }
+        } catch(err) { Toast.show('Error al actualizar favoritos','error'); }
+        return;
       }
-    });
-    grid.querySelectorAll('.product-card').forEach(c => c.onclick = e => { if(!e.target.closest('button')) Router.go('product', { id: c.dataset.pid }); });
-    grid.querySelectorAll('.fav-btn').forEach(b => b.onclick = async e => {
-      e.stopPropagation();
-      if (!Session.loggedIn()) { Toast.show('Inicia sesion para agregar favoritos','error'); Router.go('login'); return; }
-      const u = Session.user(); const pid = parseInt(b.dataset.fid);
-      const isFav = this.favs.includes(pid);
-      try {
-        const r = isFav ? await API.removeFavorite(u.id_usuario, pid) : await API.addFavorite(pid, u.id_usuario);
-        if (r.codigo === 200) {
-          if (isFav) { this.favs = this.favs.filter(f=>f!==pid); b.innerHTML='<i class="ph ph-heart"></i>'; b.classList.remove('active'); Toast.show('Eliminado de favoritos','info'); }
-          else       { this.favs.push(pid); b.innerHTML='<i class="ph ph-heart-fill fav-active"></i>'; b.classList.add('active'); Toast.show('Agregado a favoritos','success'); Sound.play('favorite'); }
-          Header._favCount();
+
+      if (goBtn) {
+        ev.stopPropagation();
+        // Small fly from card image before navigating
+        const im = card.querySelector('img');
+        if (im) {
+          const r = im.getBoundingClientRect();
+          const clone = document.createElement('img');
+          clone.src = im.src;
+          clone.className = 'fly-img';
+          clone.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:var(--radius-lg)`;
+          document.body.appendChild(clone);
+          clone.animate([
+            { opacity:1, transform:'scale(1)' },
+            { opacity:0, transform:'scale(0.95) translateY(-8px)' }
+          ], { duration:220, easing:'ease-in', fill:'forwards' }).onfinish = () => {
+            clone.remove();
+            Router.go('product', { id: goBtn.dataset.goto });
+          };
+        } else {
+          Router.go('product', { id: goBtn.dataset.goto });
         }
-      } catch(e) { Toast.show('Error al actualizar favoritos','error'); }
-    });
+        return;
+      }
+
+      if (!ev.target.closest('button')) Router.go('product', { id: card.dataset.pid });
+    };
   }
 };
 
@@ -2749,7 +2760,7 @@ const AeroBackground = {
 
   init() {
     this.canvas = document.getElementById('aero-canvas');
-    if (!this.canvas) return;
+    if (!this.canvas || REDUCED_MOTION) return;
     this.ctx = this.canvas.getContext('2d');
     this.resize();
     this.spawnBubbles();
@@ -2926,7 +2937,7 @@ const FooterBubbles = {
 
   init() {
     this.canvas = document.getElementById('footer-bubbles');
-    if (!this.canvas) return;
+    if (!this.canvas || REDUCED_MOTION) return;
     this.ctx = this.canvas.getContext('2d');
     this._resize();
     this._spawn();
@@ -2935,7 +2946,7 @@ const FooterBubbles = {
     this._visible = false;
     const footer = document.getElementById('main-footer');
     if (footer && 'IntersectionObserver' in window) {
-      new IntersectionObserver(([e]) => { this._visible = e.isIntersecting; this._wake(); }).observe(footer);
+      new IntersectionObserver(([e]) => { this._visible = e.isIntersecting; if (this._visible) this._resize(); this._wake(); }).observe(footer);
     }
   },
 
