@@ -2773,8 +2773,12 @@ const AeroBackground = {
   },
 
   resize() {
-    this.W = this.canvas.width  = window.innerWidth;
-    this.H = this.canvas.height = window.innerHeight;
+    this.W = window.innerWidth;
+    this.H = window.innerHeight;
+    // Resolucion interna a la mitad (el CSS lo estira): 4x menos pixeles por frame
+    this.canvas.width  = Math.round(this.W / 2);
+    this.canvas.height = Math.round(this.H / 2);
+    this.ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
   },
 
   _isDark() { return document.body.classList.contains('dark'); },
@@ -3430,7 +3434,9 @@ const Tilt3D = {
    * que el inicio del tilt se vea suave (no abrupto).
    */
   _onEnter(card) {
-    card.style.transition = 'transform 0.15s ease, box-shadow 0.3s ease';
+    card.style.transition = 'transform 0.15s ease';
+    card._rect = card.getBoundingClientRect(); // se lee una vez, no en cada mousemove
+    card._rectY = window.scrollY;
   },
 
   /**
@@ -3441,8 +3447,18 @@ const Tilt3D = {
    * @param {HTMLElement} card - la card sobre la que se mueve
    */
   _onMove(e, card) {
-    // getBoundingClientRect(): posición y tamaño del elemento en el viewport
-    const rect = card.getBoundingClientRect();
+    if (!card._rect || card._rectY !== window.scrollY) { card._rect = card.getBoundingClientRect(); card._rectY = window.scrollY; }
+    const rect = card._rect;
+    // Un solo write por frame
+    card._lastEv = e;
+    if (card._raf) return;
+    card._raf = requestAnimationFrame(() => {
+      card._raf = 0;
+      this._applyTilt(card._lastEv, card, rect);
+    });
+  },
+
+  _applyTilt(e, card, rect) {
 
     // Calcular el centro de la card en coordenadas del viewport
     const cx = rect.left + rect.width  / 2;
@@ -3487,6 +3503,8 @@ const Tilt3D = {
    * con una animación elástica usando cubic-bezier.
    */
   _onLeave(card) {
+    if (card._raf) { cancelAnimationFrame(card._raf); card._raf = 0; }
+    card._rect = null;
     // cubic-bezier(0.23,1,0.32,1): curva easeOutExpo, da sensación
     // de que la card "cae" suavemente de vuelta a su lugar
     card.style.transition = 'transform 0.5s cubic-bezier(0.23,1,0.32,1), box-shadow 0.3s ease';

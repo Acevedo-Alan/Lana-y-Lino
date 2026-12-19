@@ -41,19 +41,23 @@ body.dark .reviews-title {
 .brand-name { font-family: var(--font-aero); font-weight: 800; letter-spacing: 0.08em; }
 
 /* ── Fondo con profundidad: aurora Vista + bokeh ────────── */
-body {
+/* El cielo vive en una capa fija propia (#aero-bg): con background-attachment:fixed
+   en el body el navegador de escritorio repinta todo el fondo en cada frame de scroll. */
+body { background: #bfe9ff; }
+body.dark { background: #04122c; }
+#aero-bg {
   background:
     radial-gradient(ellipse 80% 45% at 15% 0%,   rgba(255,255,255,0.75) 0%, transparent 60%),
     radial-gradient(ellipse 70% 40% at 90% 100%, rgba(190,255,150,0.55) 0%, transparent 60%),
     linear-gradient(165deg, #bfe9ff 0%, #8fd0f5 28%, #d6f6e0 62%, #b9ecb0 100%);
-  background-attachment: fixed;
+  transform: translateZ(0);
+  contain: strict;
 }
-body.dark {
+body.dark #aero-bg {
   background:
     radial-gradient(ellipse 70% 40% at 20% 0%,   rgba(40,120,220,0.30) 0%, transparent 60%),
     radial-gradient(ellipse 60% 40% at 90% 100%, rgba(60,200,120,0.14) 0%, transparent 60%),
     linear-gradient(165deg, #04122c 0%, #061b3d 55%, #04162a 100%);
-  background-attachment: fixed;
 }
 
 /* Ondas de aurora (capa fija detras del contenido) */
@@ -128,7 +132,6 @@ body::before {
     radial-gradient(circle at 10% 80%, rgba(140,220,255,0.30) 0 8%, transparent 9%),
     radial-gradient(circle, rgba(150,230,255,0.22) 0%, transparent 70%);
   top: 0; left: 0; width: 100vw; height: 100vh;
-  filter: blur(3px);
 }
 
 /* ── Vidrio pulido con reflejo especular ─────────────────── */
