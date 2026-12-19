@@ -665,30 +665,29 @@ input, textarea { cursor: text !important; }
    ADMIN HINT BOX on Login
    ============================================ */
 .admin-hint-box {
-  margin-top: 20px;
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(0,120,212,0.2);
-  background: rgba(0,120,212,0.05);
-  overflow: hidden;
+  margin-top: 14px;
+  border-top: 1px solid var(--glass-border);
 }
 
 .admin-hint-box summary {
-  padding: 10px 14px;
-  font-size: 0.8rem;
+  padding: 10px 0 2px;
+  font-size: 0.76rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   cursor: pointer;
   list-style: none;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   user-select: none;
 }
+.admin-hint-box[open] summary { color: var(--accent-blue); }
 .admin-hint-box summary::-webkit-details-marker { display: none; }
 .admin-hint-box summary:hover { color: var(--accent-blue); }
 
 .admin-hint-body {
-  padding: 0 14px 14px;
+  padding: 8px 2px 4px;
   font-size: 0.8rem;
   color: var(--text-secondary);
   line-height: 1.6;

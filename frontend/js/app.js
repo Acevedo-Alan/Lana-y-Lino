@@ -340,6 +340,7 @@ const Router = {
     if (!app) return;
     app.innerHTML = '<div class="loading-container" style="min-height:60vh"><div class="spinner"></div><span>Cargando...</span></div>';
     app.classList.remove('page-enter');
+    if (this.page !== 'login' && this.page !== 'register') AuthScene.dispose();
     window.scrollTo({ top: 0, behavior: 'instant' });
     Sound.play('navigate');
     // Update browser tab title
@@ -825,11 +826,14 @@ const Header = {
   // Marca como activa la categoría `cat` en la barra del header ('' = "Todo").
   // Se llama también desde el filtro de categoría, los pills del hero y "Limpiar filtros",
   // para que el menú nunca quede mostrando una categoría distinta a la que se ve.
+  // En login/registro ninguna categoria debe verse activa (ni 'Todo')
+  _sinCatActiva() { return Router.page === 'login' || Router.page === 'register'; },
+
   _syncActiveCat(cat) {
-    const actual = (cat || '').toLowerCase();
+    const actual = this._sinCatActiva() ? null : (cat || '').toLowerCase();
     let activo = null;
     document.querySelectorAll('.hcat-item').forEach(btn => {
-      const on = (btn.dataset.cat || '').toLowerCase() === actual;
+      const on = actual !== null && (btn.dataset.cat || '').toLowerCase() === actual;
       btn.classList.toggle('active', on);
       if (on) activo = btn;
     });
@@ -852,7 +856,7 @@ const Header = {
         cats.map(cat => `<button class="hcat-item" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('');
       const activeCat = (Router.params && Router.params.catName) || (Router.page === 'product' ? Product.cat : '') || '';
       hinner.querySelectorAll('.hcat-item').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.cat === activeCat);
+        btn.classList.toggle('active', !this._sinCatActiva() && btn.dataset.cat === activeCat);
         btn.onclick = () => {
           hinner.querySelectorAll('.hcat-item').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
@@ -2270,17 +2274,227 @@ const Payment = {
 // ============================================================
 // AUTH PAGES
 // ============================================================
+// ============================================================
+// AUTH SCENE — fondo Frutiger Aero con Three.js (solo login / registro)
+// Three.js se descarga bajo demanda: el catalogo nunca paga su costo.
+// ============================================================
+const AuthScene = {
+  _token: 0,      // invalida cargas en curso si se navega a otra vista
+  _active: null,  // estado de la escena corriendo
+
+  async start() {
+    if (REDUCED_MOTION || this._active) return;   // movimiento reducido: queda el fondo CSS estatico
+    const token = ++this._token;
+    let THREE;
+    try { THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.min.js'); }
+    catch (e) { return; }                          // sin red/CDN: queda el fondo CSS
+    if (token !== this._token || this._active) return;
+
+    const host = document.getElementById('aero-bg');
+    if (!host) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'auth-gl';
+    canvas.setAttribute('aria-hidden', 'true');
+    host.appendChild(canvas);
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+    } catch (e) { canvas.remove(); return; }       // sin WebGL: fondo CSS
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 60);
+    camera.position.set(0, 0, 9);
+
+    const PAL = {
+      light: { a: 0x38d4ff, b: 0xb6f23a, op: 0.42, tint: 0x7fd6ff, blend: THREE.NormalBlending },
+      dark:  { a: 0x2a7bff, b: 0x2fe0a0, op: 0.50, tint: 0x4aa8ff, blend: THREE.AdditiveBlending },
+    };
+    const isDark = () => document.body.classList.contains('dark');
+
+    // ── Cintas de aurora (desplazamiento en GPU) ────────────────
+    const ribbonVS = `
+      uniform float uTime, uPhase, uAmp; varying vec2 vUv;
+      void main() {
+        vUv = uv; vec3 p = position;
+        float w = sin(p.x*0.32 + uTime*0.35 + uPhase)*uAmp + sin(p.x*0.85 - uTime*0.27 + uPhase*1.7)*uAmp*0.28;
+        p.y += w + position.y * (0.6 + 0.4*sin(p.x*0.5 + uTime*0.3 + uPhase));
+        p.z += sin(p.x*0.4 + uTime*0.2 + uPhase)*0.8;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }`;
+    const ribbonFS = `
+      uniform vec3 uA, uB; uniform float uOpacity, uTime, uPhase; varying vec2 vUv;
+      void main() {
+        float edge = smoothstep(0.0,0.45,vUv.y) * smoothstep(1.0,0.55,vUv.y);
+        float ends = smoothstep(0.0,0.12,vUv.x) * smoothstep(1.0,0.88,vUv.x);
+        float sh = 0.65 + 0.35*sin(vUv.x*7.0 + uTime*0.6 + uPhase);
+        vec3 col = mix(uA, uB, smoothstep(0.0,1.0, vUv.x + 0.15*sin(uTime*0.2 + uPhase)));
+        gl_FragColor = vec4(col, edge*ends*sh*uOpacity);
+      }`;
+    const ribbonGeo = new THREE.PlaneGeometry(34, 3.4, 120, 1);
+    const ribbonDefs = [ { y: 3.0, z: -3, rz: -0.06, ph: 0.0, amp: 0.9 }, { y: -0.6, z: -5, rz: 0.05, ph: 2.1, amp: 1.1 }, { y: -3.4, z: -2, rz: -0.03, ph: 4.2, amp: 0.8 } ];
+    const ribbons = ribbonDefs.map(d => {
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: ribbonVS, fragmentShader: ribbonFS, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+        uniforms: { uTime: { value: 0 }, uPhase: { value: d.ph }, uAmp: { value: d.amp }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uOpacity: { value: 0.4 } },
+      });
+      const m = new THREE.Mesh(ribbonGeo, mat);
+      m.position.set(0, d.y, d.z); m.rotation.z = d.rz;
+      scene.add(m);
+      return m;
+    });
+
+    // ── Burbujas 3D (una sola draw call, instanciadas) ──────────
+    const bubbleVS = `
+      varying vec3 vN; varying vec3 vV;
+      void main() {
+        mat4 mvm = modelViewMatrix;
+        #ifdef USE_INSTANCING
+          mvm = modelViewMatrix * instanceMatrix;
+        #endif
+        vec4 mv = mvm * vec4(position, 1.0);
+        vN = normalize(mat3(mvm) * normal); vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`;
+    const bubbleFS = `
+      uniform vec3 uTint; varying vec3 vN; varying vec3 vV;
+      void main() {
+        vec3 n = normalize(vN), v = normalize(vV);
+        float f = pow(1.0 - max(dot(n, v), 0.0), 2.4);
+        vec3 L = normalize(vec3(-0.45, 0.65, 0.6));
+        float spec = pow(max(dot(reflect(-L, n), v), 0.0), 40.0);
+        vec3 col = mix(uTint, vec3(1.0), f*0.7) + spec;
+        gl_FragColor = vec4(col, clamp(0.10 + f*0.55 + spec*0.9, 0.0, 1.0));
+      }`;
+    const N = window.innerWidth < 700 ? 14 : 26;
+    const bubbleGeo = new THREE.SphereGeometry(1, 24, 24);
+    const bubbleMat = new THREE.ShaderMaterial({ vertexShader: bubbleVS, fragmentShader: bubbleFS, transparent: true, depthWrite: false, uniforms: { uTint: { value: new THREE.Color() } } });
+    const bubbles = new THREE.InstancedMesh(bubbleGeo, bubbleMat, N);
+    scene.add(bubbles);
+    const B = Array.from({ length: N }, (_, i) => ({
+      x: (Math.random() - 0.5) * 24, y: (Math.random() - 0.5) * 15, z: -6 + Math.random() * 9,
+      s: i % 7 === 0 ? 1.1 + Math.random() * 0.5 : 0.22 + Math.random() * 0.7,
+      v: 0.12 + Math.random() * 0.28, ph: Math.random() * 6.28,
+    }));
+    const dummy = new THREE.Object3D();
+
+    // ── Paleta clara / oscura ───────────────────────────────────
+    const applyPalette = () => {
+      const p = isDark() ? PAL.dark : PAL.light;
+      ribbons.forEach((m, i) => {
+        const u = m.material.uniforms;
+        u.uA.value.set(i === 1 ? p.b : p.a); u.uB.value.set(i === 1 ? p.a : p.b); u.uOpacity.value = p.op;
+        m.material.blending = p.blend; m.material.needsUpdate = true;
+      });
+      bubbleMat.uniforms.uTint.value.set(p.tint);
+    };
+    applyPalette();
+    const mo = new MutationObserver(applyPalette);
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    // ── Tamano, parallax y loop ─────────────────────────────────
+    const resize = () => {
+      const w = window.innerWidth, h = window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    };
+    resize();
+    let tx = 0, ty = 0;
+    const onMove = e => { tx = (e.clientX / window.innerWidth - 0.5) * 2; ty = (e.clientY / window.innerHeight - 0.5) * 2; };
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', onMove, { passive: true });
+
+    let raf = 0, last = performance.now(), t = 0;
+    const frame = now => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min((now - last) / 1000, 0.1); last = now; t += dt;
+      ribbons.forEach(m => { m.material.uniforms.uTime.value = t; });
+      for (let i = 0; i < N; i++) {
+        const b = B[i];
+        b.y += b.v * dt;
+        if (b.y > 8.5) { b.y = -8.5; b.x = (Math.random() - 0.5) * 24; }
+        dummy.position.set(b.x + Math.sin(t * 0.5 + b.ph) * 0.35, b.y, b.z);
+        dummy.scale.setScalar(b.s);
+        dummy.updateMatrix();
+        bubbles.setMatrixAt(i, dummy.matrix);
+      }
+      bubbles.instanceMatrix.needsUpdate = true;
+      camera.position.x += (tx * 0.9 - camera.position.x) * 0.04;   // parallax sutil
+      camera.position.y += (-ty * 0.5 - camera.position.y) * 0.04;
+      camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+    };
+    const play  = () => { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+    const pause = () => { cancelAnimationFrame(raf); raf = 0; };
+    const onVis = () => (document.hidden ? pause() : play());
+    document.addEventListener('visibilitychange', onVis);
+
+    document.body.classList.add('auth-gl-on');   // oculta el fondo CSS decorativo equivalente
+    play();
+
+    this._active = {
+      dispose: () => {
+        pause();
+        document.removeEventListener('visibilitychange', onVis);
+        window.removeEventListener('resize', resize);
+        window.removeEventListener('mousemove', onMove);
+        mo.disconnect();
+        ribbons.forEach(m => m.material.dispose());
+        ribbonGeo.dispose(); bubbleGeo.dispose(); bubbleMat.dispose(); bubbles.dispose();
+        renderer.dispose();
+        if (renderer.forceContextLoss) renderer.forceContextLoss();
+        canvas.remove();
+        document.body.classList.remove('auth-gl-on');
+      },
+    };
+  },
+
+  dispose() {
+    this._token++;                                  // cancela cargas pendientes
+    if (this._active) { this._active.dispose(); this._active = null; }
+  },
+};
+
 const AuthPages = {
+  // Muestra/oculta la contrasena con el boton de ojo
+  _bindEye(inputId, btnId) {
+    const b = el(btnId), i = el(inputId);
+    if (!b || !i) return;
+    b.onclick = () => {
+      const show = i.type === 'password';
+      i.type = show ? 'text' : 'password';
+      b.innerHTML = show ? '<i class="ph ph-eye-slash"></i>' : '<i class="ph ph-eye"></i>';
+      b.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      b.setAttribute('aria-pressed', show ? 'true' : 'false');
+      i.focus();
+    };
+  },
   login() {
     el('app').innerHTML = `
       <div class="auth-page">
         <div class="auth-card glass-strong animate-in">
+          <div class="auth-orb" aria-hidden="true"><i class="ph ph-user"></i></div>
           <h2>Bienvenido/a</h2>
-          <p class="subtitle">Inicia sesion en SOLARIS</p>
-          <div class="form-group"><label>Email</label><input class="input-aero" type="email" id="li-em" placeholder="tu@email.com"/></div>
-          <div class="form-group"><label>Contrasena</label><input class="input-aero" type="password" id="li-pw" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"/></div>
-          <button class="btn-aero btn-success btn-lg" id="li-btn" style="width:100%;justify-content:center;margin-top:8px"><i class="ph ph-sign-in"></i> Ingresar</button>
-          <div class="auth-link">No tenes cuenta? <a id="li-reg">Registrarse</a></div>
+          <p class="subtitle">Iniciá sesión en SOLARIS</p>
+          <div class="form-group">
+            <label for="li-em">Email</label>
+            <div class="input-wrap">
+              <i class="ph ph-envelope-simple lead" aria-hidden="true"></i>
+              <input class="input-aero" type="email" id="li-em" placeholder="tu@email.com" autocomplete="email"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="li-pw">Contraseña</label>
+            <div class="input-wrap">
+              <i class="ph ph-lock-simple lead" aria-hidden="true"></i>
+              <input class="input-aero" type="password" id="li-pw" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="current-password"/>
+              <button type="button" class="eye-btn" id="li-eye" aria-label="Mostrar contraseña" aria-pressed="false"><i class="ph ph-eye"></i></button>
+            </div>
+          </div>
+          <button class="btn-aero btn-success btn-lg auth-submit" id="li-btn"><i class="ph ph-sign-in"></i> Ingresar</button>
+          <div class="auth-link">¿No tenés cuenta? <a id="li-reg">Registrate</a></div>
 
           <!-- Admin hint for reviewer -->
           <details class="admin-hint-box">
@@ -2293,54 +2507,69 @@ const AuthPages = {
           </details>
         </div>
       </div>`;
+    AuthScene.start();
     const doLogin = async () => {
       const email = el('li-em').value.trim(), pass = el('li-pw').value;
-      if (!email||!pass) { Toast.show('Completa todos los campos','error'); return; }
+      if (!email||!pass) { Toast.show('Completá todos los campos','error'); return; }
       el('li-btn').disabled=true; el('li-btn').textContent='Ingresando...';
       try {
         const r = await API.login(email, pass);
-        if (r.codigo===200 && r.jwt) { Session.save(r.payload, r.jwt); Header._catsCache = null; Header._loadingCats = false; Toast.show('Bienvenido/a!','success'); Header.render(); Header._loadCats(); Router.go('catalog'); }
+        if (r.codigo===200 && r.jwt) { Session.save(r.payload, r.jwt); Header._catsCache = null; Header._loadingCats = false; Toast.show('¡Bienvenido/a!','success'); Header.render(); Header._loadCats(); Router.go('catalog'); }
         else { Toast.show(r.mensaje||'Credenciales incorrectas','error'); el('li-btn').disabled=false; el('li-btn').innerHTML='<i class="ph ph-sign-in"></i> Ingresar'; }
-      } catch(e) { Toast.show('Error de conexion con el servidor','error'); el('li-btn').disabled=false; el('li-btn').innerHTML='<i class="ph ph-sign-in"></i> Ingresar'; }
+      } catch(e) { Toast.show('Error de conexión con el servidor','error'); el('li-btn').disabled=false; el('li-btn').innerHTML='<i class="ph ph-sign-in"></i> Ingresar'; }
     };
     el('li-btn').onclick = doLogin;
     el('li-pw').onkeydown = e => { if(e.key==='Enter') doLogin(); };
     el('li-reg').onclick = () => Router.go('register');
+    this._bindEye('li-pw', 'li-eye');
   },
   register() {
     el('app').innerHTML = `
-      <div class="auth-page" style="max-width:540px">
+      <div class="auth-page auth-wide">
         <div class="auth-card glass-strong animate-in">
+          <div class="auth-orb" aria-hidden="true"><i class="ph ph-user-plus"></i></div>
           <h2>Crear cuenta</h2>
-          <p class="subtitle">Completa tus datos</p>
+          <p class="subtitle">Completá tus datos</p>
           <div class="form-row">
-            <div class="form-group"><label>Nombre</label><input class="input-aero" id="rn" placeholder="Ana"/></div>
-            <div class="form-group"><label>Apellido</label><input class="input-aero" id="ra" placeholder="Garcia"/></div>
+            <div class="form-group"><label for="rn">Nombre</label><input class="input-aero" id="rn" placeholder="Ana" autocomplete="given-name"/></div>
+            <div class="form-group"><label for="ra">Apellido</label><input class="input-aero" id="ra" placeholder="García" autocomplete="family-name"/></div>
           </div>
-          <div class="form-group"><label>Direccion</label><input class="input-aero" id="rd" placeholder="Av. Siempreviva 742"/></div>
+          <div class="form-group"><label for="rd">Dirección</label><input class="input-aero" id="rd" placeholder="Av. Siempreviva 742" autocomplete="street-address"/></div>
           <div class="form-row">
-            <div class="form-group"><label>Telefono</label><input class="input-aero" id="rt" placeholder="+54 9 11..."/></div>
-            <div class="form-group"><label>Email</label><input class="input-aero" type="email" id="re" placeholder="tu@email.com"/></div>
+            <div class="form-group"><label for="rt">Teléfono</label><input class="input-aero" id="rt" placeholder="+54 9 11..." autocomplete="tel"/></div>
+            <div class="form-group">
+              <label for="re">Email</label>
+              <div class="input-wrap"><i class="ph ph-envelope-simple lead" aria-hidden="true"></i><input class="input-aero" type="email" id="re" placeholder="tu@email.com" autocomplete="email"/></div>
+            </div>
           </div>
-          <div class="form-group"><label>Contrasena</label><input class="input-aero" type="password" id="rp" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"/></div>
-          <button class="btn-aero btn-success btn-lg" id="reg-btn" style="width:100%;justify-content:center;margin-top:8px">Crear cuenta</button>
-          <div class="auth-link">Ya tenes cuenta? <a id="reg-li">Iniciar sesion</a></div>
+          <div class="form-group">
+            <label for="rp">Contraseña</label>
+            <div class="input-wrap">
+              <i class="ph ph-lock-simple lead" aria-hidden="true"></i>
+              <input class="input-aero" type="password" id="rp" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="new-password"/>
+              <button type="button" class="eye-btn" id="rp-eye" aria-label="Mostrar contraseña" aria-pressed="false"><i class="ph ph-eye"></i></button>
+            </div>
+          </div>
+          <button class="btn-aero btn-success btn-lg auth-submit" id="reg-btn">Crear cuenta</button>
+          <div class="auth-link">¿Ya tenés cuenta? <a id="reg-li">Iniciá sesión</a></div>
         </div>
       </div>`;
+    AuthScene.start();
     el('reg-btn').onclick = async () => {
       const data = { nombre:el('rn').value.trim(), apellido:el('ra').value.trim(), direccion:el('rd').value.trim(), telefono:el('rt').value.trim(), email:el('re').value.trim(), password:el('rp').value, rol:'user' };
       const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email);
-      if (!data.nombre||!data.apellido||!data.email||!data.password) { Toast.show('Completa los campos obligatorios','error'); return; }
-      if (!emailOk) { Toast.show('El email no tiene un formato valido','error'); return; }
-      if (data.password.length < 6) { Toast.show('La contrasena debe tener al menos 6 caracteres','error'); return; }
+      if (!data.nombre||!data.apellido||!data.email||!data.password) { Toast.show('Completá los campos obligatorios','error'); return; }
+      if (!emailOk) { Toast.show('El email no tiene un formato válido','error'); return; }
+      if (data.password.length < 6) { Toast.show('La contraseña debe tener al menos 6 caracteres','error'); return; }
       el('reg-btn').disabled=true; el('reg-btn').textContent='Registrando...';
       try {
         const r = await API.register(data);
-        if (r.codigo===200) { Toast.show('Cuenta creada! Inicia sesion.','success'); Router.go('login'); }
+        if (r.codigo===200) { Toast.show('¡Cuenta creada! Iniciá sesión.','success'); Router.go('login'); }
         else { Toast.show(r.mensaje||'Error al registrarse','error'); el('reg-btn').disabled=false; el('reg-btn').textContent='Crear cuenta'; }
-      } catch(e) { Toast.show('Error de conexion','error'); el('reg-btn').disabled=false; el('reg-btn').textContent='Crear cuenta'; }
+      } catch(e) { Toast.show('Error de conexión','error'); el('reg-btn').disabled=false; el('reg-btn').textContent='Crear cuenta'; }
     };
     el('reg-li').onclick = () => Router.go('login');
+    this._bindEye('rp', 'rp-eye');
   },
   async profile() {
     if (!Session.loggedIn()) { Router.go('login'); return; }
