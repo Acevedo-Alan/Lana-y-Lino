@@ -393,13 +393,16 @@ const Header = {
 
         <!-- BRAND -->
         <div class="header-brand-inline">
-          <span class="brand-name" id="brand-link">SOLARIS</span>
+          <span class="brand-name" id="brand-link" role="link" tabindex="0" aria-label="SOLARIS, ir al inicio"><svg class="brand-orb" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><radialGradient id="bo1" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#b9f0ff"/><stop offset=".6" stop-color="#2fb4ee"/><stop offset="1" stop-color="#0a64c4"/></radialGradient><linearGradient id="bo2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9be82a" stop-opacity=".95"/><stop offset=".6" stop-color="#9be82a" stop-opacity="0"/></linearGradient><linearGradient id="bo3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><circle cx="16" cy="16" r="14" fill="url(#bo1)" stroke="rgba(255,255,255,.95)" stroke-width="1.4"/><circle cx="16" cy="16" r="14" fill="url(#bo2)"/><path d="M6 12C8 5 24 5 26 12 22 9 10 9 6 12Z" fill="url(#bo3)"/><circle cx="21.5" cy="21.5" r="2.2" fill="#fff" opacity=".55"/></svg><span class="brand-text">SOLARIS</span></span>
         </div>
 
         <!-- INLINE CATS (populated by _buildCatBar via #hcat-inner) -->
         <nav class="header-cats" id="header-cats">
           <div class="hcat-inner" id="hcat-inner">
             <button class="hcat-item active" data-cat="">Todo</button>
+            <button class="hcat-trigger" id="hcat-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="hcat-menu" hidden>
+              <span id="hcat-trigger-label">Categorías</span><i class="ph ph-caret-down" aria-hidden="true"></i>
+            </button>
           </div>
         </nav>
 
@@ -463,6 +466,8 @@ const Header = {
           </button>
           </div>
 
+          <span class="header-divider" aria-hidden="true"></span>
+
           ${isAdmin ? '<button class="btn-aero" id="admin-btn" style="font-size:.78rem;padding:6px 14px"><i class="ph ph-gear"></i> Admin</button>' : ''}
 
           <!-- Skeuomorphic cart -->
@@ -488,27 +493,6 @@ const Header = {
             <span class="badge-count" id="cart-cnt" style="display:none">0</span>
           </button>
 
-          <!-- Skeuomorphic profile -->
-          <button class="sku-icon-btn" id="profile-btn" title="Mi perfil">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="pg1" cx="50%" cy="35%" r="55%">
-                  <stop offset="0%" stop-color="#a0d8ff"/>
-                  <stop offset="100%" stop-color="#2070c0"/>
-                </radialGradient>
-                <radialGradient id="pg2" cx="50%" cy="30%" r="60%">
-                  <stop offset="0%" stop-color="#e0f4ff"/>
-                  <stop offset="100%" stop-color="#60a8e0"/>
-                </radialGradient>
-              </defs>
-              <circle cx="12" cy="12" r="10" fill="url(#pg1)" stroke="rgba(0,60,160,0.3)" stroke-width="0.5"/>
-              <circle cx="12" cy="9" r="3.5" fill="url(#pg2)"/>
-              <ellipse cx="12" cy="9" rx="1.5" ry="1" fill="white" opacity="0.5"/>
-              <path d="M5 20.5C5 17.5 8 15 12 15s7 2.5 7 5.5" fill="url(#pg2)" opacity="0.9"/>
-              <ellipse cx="12" cy="11" rx="6" ry="2" fill="white" opacity="0.15"/>
-            </svg>
-          </button>
-
           <!-- Skeuomorphic fav -->
           <button class="sku-icon-btn" id="h-fav-btn" title="Favoritos">
             <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -529,11 +513,36 @@ const Header = {
             <span class="badge-count" id="fav-cnt" style="display:none">0</span>
           </button>
 
-          <button class="btn-aero" id="auth-btn" style="font-size:.78rem;padding:6px 16px">
-            ${logged ? '<i class="ph ph-sign-out"></i> Salir' : '<i class="ph ph-sign-in"></i> Ingresar'}
+          ${logged ? `
+          <!-- Skeuomorphic profile -->
+          <button class="sku-icon-btn" id="profile-btn" title="Mi perfil" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="pg1" cx="50%" cy="35%" r="55%">
+                  <stop offset="0%" stop-color="#a0d8ff"/>
+                  <stop offset="100%" stop-color="#2070c0"/>
+                </radialGradient>
+                <radialGradient id="pg2" cx="50%" cy="30%" r="60%">
+                  <stop offset="0%" stop-color="#e0f4ff"/>
+                  <stop offset="100%" stop-color="#60a8e0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="12" cy="12" r="10" fill="url(#pg1)" stroke="rgba(0,60,160,0.3)" stroke-width="0.5"/>
+              <circle cx="12" cy="9" r="3.5" fill="url(#pg2)"/>
+              <ellipse cx="12" cy="9" rx="1.5" ry="1" fill="white" opacity="0.5"/>
+              <path d="M5 20.5C5 17.5 8 15 12 15s7 2.5 7 5.5" fill="url(#pg2)" opacity="0.9"/>
+              <ellipse cx="12" cy="11" rx="6" ry="2" fill="white" opacity="0.15"/>
+            </svg>
           </button>
+
+          ` : `<button class="btn-aero" id="auth-btn" style="font-size:.78rem;padding:6px 16px" aria-label="Ingresar"><i class="ph ph-sign-in"></i><span class="auth-label"> Ingresar</span></button>`}
         </div>
-      </div>`;
+      </div>
+      <div class="hcat-menu glass-strong" id="hcat-menu" role="menu" aria-label="Categorías" hidden></div>
+      ${logged ? `<div class="user-menu glass-strong" id="user-menu" role="menu" hidden>
+        <button class="user-menu-item" id="um-profile" role="menuitem"><i class="ph ph-user"></i> Mi perfil</button>
+        <button class="user-menu-item user-menu-out" id="um-logout" role="menuitem"><i class="ph ph-sign-out"></i> Cerrar sesión</button>
+      </div>` : ''}`;
     Theme._icon();
     el('brand-link').onclick   = () => Router.go('catalog');
     el('theme-btn').onclick    = () => Theme.toggle();
@@ -544,16 +553,25 @@ const Header = {
     document.addEventListener('click', e => { if (!e.target.closest('#search-wrap-toggle')) this._hideRecent(); }, { capture: false });
     el('h-fav-btn').onclick    = () => { if (!Session.loggedIn()) { Router.go('login'); return; } Router.go('favorites'); };
     el('cart-btn').onclick     = () => { if (!Session.loggedIn()) { Toast.show('Inicia sesion para ver el carrito','error'); return; } Router.go('cart'); };
-    el('profile-btn').onclick  = () => Session.loggedIn() ? Router.go('profile') : Router.go('login');
-    el('auth-btn').onclick     = () => {
-      if (Session.loggedIn()) {
-        if (!confirm('¿Cerrar sesion?')) return;
-        Session.clear();
-        Header._catsCache = null;
-        Header._loadingCats = false;
-        Toast.show('Sesion cerrada','info'); Header.render(); Router.go('catalog');
-      } else Router.go('login');
+    const logout = () => {
+      if (!confirm('¿Cerrar sesión?')) return;
+      Session.clear();
+      Header._catsCache = null;
+      Header._loadingCats = false;
+      Toast.show('Sesión cerrada','info'); Header.render(); Router.go('catalog');
     };
+    if (el('profile-btn')) {
+      el('profile-btn').onclick = () => this._toggleMenu('user-menu', 'profile-btn');
+      el('um-profile').onclick  = () => { this._closeMenus(); Router.go('profile'); };
+      el('um-logout').onclick   = () => { this._closeMenus(); logout(); };
+    }
+    if (el('auth-btn')) el('auth-btn').onclick = () => Router.go('login');
+    el('brand-link').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); Router.go('catalog'); } };
+    // Categorías: 'Todo' + desplegable
+    const todo = h.querySelector('.hcat-item[data-cat=""]');
+    if (todo) todo.onclick = () => { this._closeMenus(); Router.go('catalog', {}); };
+    el('hcat-trigger').onclick = () => this._toggleMenu('hcat-menu', 'hcat-trigger');
+    this._bindGlobal();
     if (isAdmin) el('admin-btn') && (el('admin-btn').onclick = () => Router.go('admin'));
     el('hamburger-btn') && (el('hamburger-btn').onclick = () => this._openDrawer());
     el('sound-btn')     && (el('sound-btn').onclick     = () => Sound.toggle());
@@ -562,6 +580,59 @@ const Header = {
     this._cartCount();
     this._favCount();
     this._buildDrawer(logged, isAdmin);
+  },
+
+  // ── Menús flotantes del header (categorías / usuario) ──
+  _toggleMenu(menuId, btnId) {
+    const menu = el(menuId), btn = el(btnId);
+    if (!menu || !btn) return;
+    const abrir = menu.hidden;
+    this._closeMenus();
+    if (!abrir) return;
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    // Se alinea bajo el botón sin salirse de la pantalla
+    const r = btn.getBoundingClientRect();
+    const w = menu.offsetWidth;
+    const left = menuId === 'user-menu' ? r.right - w : r.left;
+    menu.style.left = Math.max(8, Math.min(left, window.innerWidth - w - 8)) + 'px';
+    const first = menu.querySelector('button');
+    first && first.focus({ preventScroll: true });
+  },
+
+  _closeMenus() {
+    document.querySelectorAll('#hcat-menu, #user-menu').forEach(m => { m.hidden = true; });
+    document.querySelectorAll('#hcat-trigger, #profile-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  },
+
+  // Listeners de documento: una sola vez (render() se llama muchas veces)
+  _bindGlobal() {
+    if (this._globalBound) return;
+    this._globalBound = true;
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.hcat-menu, .user-menu, #hcat-trigger, #profile-btn')) this._closeMenus();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const abierto = document.querySelector('#hcat-menu:not([hidden]), #user-menu:not([hidden])');
+      if (!abierto) return;
+      this._closeMenus();
+      const b = el(abierto.id === 'user-menu' ? 'profile-btn' : 'hcat-trigger'); b && b.focus();
+    });
+    // Sombra más marcada al scrollear
+    const hd = () => document.getElementById('main-header');
+    let ultimo = null;
+    const onScroll = () => {
+      const s = window.scrollY > 8;
+      if (s === ultimo) return;
+      ultimo = s;
+      const h = hd(); h && h.classList.toggle('is-scrolled', s);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    // Solo si cambia el ancho (la barra del navegador en mobile dispara resize al scrollear)
+    let ancho = window.innerWidth;
+    window.addEventListener('resize', () => { if (window.innerWidth !== ancho) { ancho = window.innerWidth; this._closeMenus(); } });
   },
 
   _buildDrawer(logged, isAdmin) {
@@ -582,7 +653,7 @@ const Header = {
     drawer.innerHTML = `
       <!-- Drawer header -->
       <div class="drawer-header">
-        <span class="brand-name" style="-webkit-text-fill-color:unset;color:var(--accent-blue)">SOLARIS</span>
+        <span class="brand-name"><svg class="brand-orb" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><radialGradient id="bo1" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#b9f0ff"/><stop offset=".6" stop-color="#2fb4ee"/><stop offset="1" stop-color="#0a64c4"/></radialGradient><linearGradient id="bo2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9be82a" stop-opacity=".95"/><stop offset=".6" stop-color="#9be82a" stop-opacity="0"/></linearGradient><linearGradient id="bo3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><circle cx="16" cy="16" r="14" fill="url(#bo1)" stroke="rgba(255,255,255,.95)" stroke-width="1.4"/><circle cx="16" cy="16" r="14" fill="url(#bo2)"/><path d="M6 12C8 5 24 5 26 12 22 9 10 9 6 12Z" fill="url(#bo3)"/><circle cx="21.5" cy="21.5" r="2.2" fill="#fff" opacity=".55"/></svg><span class="brand-text">SOLARIS</span></span>
         <button class="drawer-close sku-icon-btn" id="drawer-close">
           <i class="ph ph-x"></i>
         </button>
@@ -625,8 +696,12 @@ const Header = {
         </button>` : ''}
       </div>
 
-      <!-- Theme toggle -->
+      <!-- Preferencias (en mobile salen de la barra superior) -->
       <div class="drawer-theme">
+        <button class="drawer-theme-btn" id="drawer-sound">
+          <i class="ph ph-speaker-high" id="drawer-sound-icon"></i>
+          <span id="drawer-sound-label">Sonido activado</span>
+        </button>
         <button class="drawer-theme-btn" id="drawer-theme">
           <i class="ph ph-moon" id="drawer-theme-icon"></i>
           <span id="drawer-theme-label">Modo oscuro</span>
@@ -664,6 +739,8 @@ const Header = {
       if (!confirm('¿Cerrar sesión?')) return;
       Session.clear(); Header._catsCache = null; this._closeDrawer(); Header.render(); Router.go('catalog');
     });
+    el('drawer-sound').onclick = () => Sound.toggle();
+    Sound._updateBtn();
     el('drawer-theme').onclick = () => {
       Theme.toggle();
       const dark = document.body.classList.contains('dark');
@@ -698,7 +775,7 @@ const Header = {
     document.body.style.overflow = 'hidden';
     // Populate cats in drawer
     const hist = JSON.parse(localStorage.getItem('ll_searches') || '[]');
-    const cats = [...el('hcat-inner').querySelectorAll('.hcat-item')]
+    const cats = [...document.querySelectorAll('#hcat-menu .hcat-item')]
       .map(b => b.dataset.cat).filter(Boolean);
     this._populateDrawerCats(cats);
   },
@@ -832,39 +909,30 @@ const Header = {
 
   _syncActiveCat(cat) {
     const actual = this._sinCatActiva() ? null : (cat || '').toLowerCase();
-    let activo = null;
+    let activoMenu = null;
     document.querySelectorAll('.hcat-item').forEach(btn => {
       const on = actual !== null && (btn.dataset.cat || '').toLowerCase() === actual;
       btn.classList.toggle('active', on);
-      if (on) activo = btn;
+      btn.setAttribute('aria-current', on ? 'true' : 'false');
+      if (on && btn.closest('#hcat-menu')) activoMenu = btn;
     });
-    // La barra de categorias scrollea en horizontal: deja a la vista la categoria activa
-    const inner = el('hcat-inner');
-    if (inner && activo) {
-      // Desplazamiento minimo: solo lo necesario para que el item activo quede visible
-      const izq = activo.offsetLeft, der = izq + activo.offsetWidth;
-      if (der > inner.scrollLeft + inner.clientWidth) inner.scrollLeft = der - inner.clientWidth + 6;
-      else if (izq < inner.scrollLeft) inner.scrollLeft = Math.max(0, izq - 6);
+    // El disparador muestra la categoria activa; si no hay, dice "Categorías"
+    const trig = el('hcat-trigger'), lab = el('hcat-trigger-label');
+    if (trig && lab) {
+      trig.classList.toggle('active', !!activoMenu);
+      lab.textContent = activoMenu ? activoMenu.dataset.cat : 'Categorías';
     }
   },
 
   _buildCatBar(cats) {
-    // Fill the inline header nav
-    const hinner = el('hcat-inner');
-    if (hinner && cats.length) {
-      hinner.innerHTML =
-        `<button class="hcat-item" data-cat="">Todo</button>` +
-        cats.map(cat => `<button class="hcat-item" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('');
-      const activeCat = (Router.params && Router.params.catName) || (Router.page === 'product' ? Product.cat : '') || '';
-      hinner.querySelectorAll('.hcat-item').forEach(btn => {
-        btn.classList.toggle('active', !this._sinCatActiva() && btn.dataset.cat === activeCat);
-        btn.onclick = () => {
-          hinner.querySelectorAll('.hcat-item').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          if (btn.dataset.cat) Router.go('catalog', { catName: btn.dataset.cat });
-          else Router.go('catalog', {});
-        };
+    const menu = el('hcat-menu'), trig = el('hcat-trigger');
+    if (menu && trig && cats.length) {
+      menu.innerHTML = cats.map(cat => '<button class="hcat-item" role="menuitem" data-cat="' + esc(cat) + '">' + esc(cat) + '</button>').join('');
+      trig.hidden = false;
+      menu.querySelectorAll('.hcat-item').forEach(btn => {
+        btn.onclick = () => { this._closeMenus(); Router.go('catalog', { catName: btn.dataset.cat }); };
       });
+      this._syncActiveCat((Router.params && Router.params.catName) || (Router.page === 'product' ? Product.cat : '') || '');
     }
     // Also keep old cat-bar hidden (no longer needed)
     const bar = el('cat-bar');
@@ -974,6 +1042,7 @@ const Catalog = {
                   <span class="hero-pill">Pantalones</span>
                   <span class="hero-pill">Calzado</span>
                 </div>
+                <button class="hero-pill hero-cta" type="button">Ver colección <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
               </div>
               <div class="catalog-hero-deco" aria-hidden="true">
                 <svg class="hero-aero-svg" viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
@@ -1028,6 +1097,7 @@ const Catalog = {
                   <span class="hero-pill hero-pill-teal" data-cat="Buzos">Ver Buzos</span>
                   <span class="hero-pill hero-pill-teal" data-cat="Camperas">Ver Camperas</span>
                 </div>
+                <button class="hero-pill hero-cta" type="button" data-cat="Buzos">Ver colección <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
               </div>
               <div class="catalog-hero-deco" aria-hidden="true">
                 <svg class="hero-aero-svg" viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
@@ -1084,6 +1154,7 @@ const Catalog = {
                   <span class="hero-pill hero-pill-green">Ver toda la tienda</span>
                   <span class="hero-pill hero-pill-green" data-cat="Calzado">Ver Calzado</span>
                 </div>
+                <button class="hero-pill hero-cta" type="button" data-cat="Calzado">Ver colección <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
               </div>
               <div class="catalog-hero-deco" aria-hidden="true">
                 <svg class="hero-aero-svg" viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
@@ -1210,20 +1281,20 @@ const Catalog = {
         <div class="filter-bar glass mb-16">
           <span class="filter-label">Filtrar:</span>
           <select class="input-aero" id="fg" style="width:auto">
-            <option value="">Genero</option>
+            <option value="">Género</option>
             <option value="masculino">Masculino</option>
             <option value="femenino">Femenino</option>
             <option value="unisex">Unisex</option>
           </select>
           <select class="input-aero" id="fc" style="width:auto">
-            <option value="">Categoria</option>
+            <option value="">Categoría</option>
             ${[...new Set(this.all.map(p=>p.categoria).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}
           </select>
           <select class="input-aero" id="fcolor" style="width:auto">
             <option value="">Color</option>
             ${knownColors.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}
           </select>
-          <button class="btn-aero" id="fc-clear" style="margin-left:auto">Limpiar filtros</button>
+          <button class="btn-glass-sm" id="fc-clear" type="button" hidden><i class="ph ph-x" aria-hidden="true"></i> Limpiar filtros</button>
         </div>
         <div class="results-header">
           <h2 class="section-title" id="cat-title">${params.search ? 'Resultados: "'+esc(params.search)+'"' : params.catName ? esc(params.catName) : 'Todos los productos'}</h2>
@@ -1632,6 +1703,8 @@ const Catalog = {
     if (!grid) return;
     // El menú del header siempre refleja la categoría que se está mostrando
     Header._syncActiveCat(el('fc') ? el('fc').value : '');
+    const limpiar = el('fc-clear');
+    if (limpiar) limpiar.hidden = !((el('fg') && el('fg').value) || (el('fc') && el('fc').value) || (el('fcolor') && el('fcolor').value) || (Router.params && Router.params.search));
     if (cnt) cnt.textContent = list.length + ' producto' + (list.length!==1?'s':'');
     if (!list.length) { grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><span class="empty-icon"><i class="ph ph-magnifying-glass" style="font-size:3rem;color:var(--text-muted)"></i></span><p>No se encontraron productos</p></div>'; return; }
     grid.innerHTML = list.map(p => {
@@ -2982,6 +3055,7 @@ const Sound = {
   },
 
   _updateBtn() {
+    this._updateDrawer();
     const btn = document.getElementById('sound-btn');
     if (!btn) return;
     btn.classList.toggle('muted', !this.enabled);
@@ -2989,6 +3063,12 @@ const Sound = {
     btn.querySelector('i').className = this.enabled
       ? 'ph ph-speaker-high'
       : 'ph ph-speaker-slash';
+  },
+
+  _updateDrawer() {
+    const i = document.getElementById('drawer-sound-icon'), l = document.getElementById('drawer-sound-label');
+    if (i) i.className = this.enabled ? 'ph ph-speaker-high' : 'ph ph-speaker-slash';
+    if (l) l.textContent = this.enabled ? 'Sonido activado' : 'Sonido silenciado';
   },
 
   // freq: Hz, dur: seconds, type: oscillator type, vol: 0-1
