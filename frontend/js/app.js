@@ -341,6 +341,7 @@ const Router = {
     app.innerHTML = '<div class="loading-container" style="min-height:60vh"><div class="spinner"></div><span>Cargando...</span></div>';
     app.classList.remove('page-enter');
     if (this.page !== 'login' && this.page !== 'register') AuthScene.dispose();
+    Catalog._destroyCarousel();
     window.scrollTo({ top: 0, behavior: 'instant' });
     Sound.play('navigate');
     // Update browser tab title
@@ -964,7 +965,7 @@ const Catalog = {
             <div class="hero-slide hero-slide-1">
               <div class="catalog-hero-content">
                 <span class="catalog-hero-eyebrow">Nueva Colección 2026</span>
-                <h1 class="catalog-hero-title">SOLARIS</h1>
+                <h1 class="catalog-hero-title hero-title-gel">SOLARIS</h1>
                 <p class="catalog-hero-sub">Indumentaria pensada para cada momento.<br/>Estilo, calidad y comodidad en un solo lugar.</p>
                 <div class="catalog-hero-pills">
                   <span class="hero-pill">Remeras</span>
@@ -1488,66 +1489,86 @@ const Catalog = {
     };
   },
 
-  _initCarousel() {
-    const track   = el('hero-track');
-    const dots    = document.querySelectorAll('.hero-dot');
-    const slides  = document.querySelectorAll('.hero-slide');
-    if (!track || !slides.length) return;
+  // Carrusel del hero. Un unico controlador vivo: se destruye al re-renderizar
+  // o navegar (Router._render), asi nunca quedan timers ni listeners huerfanos.
+  _destroyCarousel() {
+    if (this._carCtl) { this._carCtl.destroy(); this._carCtl = null; }
+    HeroOrb.dispose();
+  },
 
-    let current = 0;
-    let timer   = null;
-    let startX  = 0;
+  _initCarousel() {
+    this._destroyCarousel();
+    const carousel = el('hero-carousel');
+    const track    = el('hero-track');
+    const dots     = [...document.querySelectorAll('.hero-dot')];
+    const slides   = [...document.querySelectorAll('.hero-slide')];
+    if (!carousel || !track || !slides.length) return;
+
+    const ANIM = ['active','slide-in-left','slide-in-right','slide-out-left','slide-out-right'];
+    const ac = new AbortController();           // un solo punto para quitar todos los listeners
+    const on = (t, ev, fn, o) => t.addEventListener(ev, fn, { ...(o || {}), signal: ac.signal });
+    let current = 0, timer = 0, cleanup = 0, startX = 0;
+    let inView = true, hovering = false, touching = false;
 
     const goTo = (idx, dir) => {
-      slides[current].classList.remove('active','slide-in-left','slide-in-right','slide-out-left','slide-out-right');
-      const outClass = dir === 'next' ? 'slide-out-left' : 'slide-out-right';
-      const inClass  = dir === 'next' ? 'slide-in-right' : 'slide-in-left';
-      slides[current].classList.add(outClass);
-      current = (idx + slides.length) % slides.length;
-      slides[current].classList.remove('slide-out-left','slide-out-right','slide-in-left','slide-in-right');
-      slides[current].classList.add('active', inClass);
+      const nextIdx = (idx + slides.length) % slides.length;
+      if (nextIdx === current) return;
+      clearTimeout(cleanup);                    // la limpieza anterior ya no aplica
+      slides.forEach((s, i) => { if (i !== current && i !== nextIdx) s.classList.remove(...ANIM); });
+      slides[current].classList.remove(...ANIM);
+      slides[current].classList.add(dir === 'next' ? 'slide-out-left' : 'slide-out-right');
+      current = nextIdx;
+      slides[current].classList.remove(...ANIM);
+      slides[current].classList.add('active', dir === 'next' ? 'slide-in-right' : 'slide-in-left');
       dots.forEach((d, i) => d.classList.toggle('active', i === current));
-      setTimeout(() => {
-        slides.forEach(s => s.classList.remove('slide-out-left','slide-out-right','slide-in-left','slide-in-right'));
+      carousel.dispatchEvent(new Event('hero:slide'));
+      cleanup = setTimeout(() => {
+        slides.forEach((s, i) => { if (i !== current) s.classList.remove(...ANIM); else s.classList.remove('slide-in-left','slide-in-right'); });
       }, 480);
     };
-
     const next = () => goTo(current + 1, 'next');
     const prev = () => goTo(current - 1, 'prev');
 
-    const startAuto = () => { if (REDUCED_MOTION) return; clearInterval(timer); timer = setInterval(next, 5000); };
-    const stopAuto  = () => { clearInterval(timer); };
-
-    // Init first slide
-    slides[0].classList.add('active');
-    dots[0].classList.add('active');
-
-    el('hero-next') && (el('hero-next').onclick = () => { stopAuto(); next(); startAuto(); });
-    el('hero-prev') && (el('hero-prev').onclick = () => { stopAuto(); prev(); startAuto(); });
-
-    dots.forEach(dot => dot.onclick = () => {
+    // Autoplay: nunca hay mas de un timer, y solo corre si el hero se ve y nadie lo usa
+    const stopAuto  = () => { clearInterval(timer); timer = 0; };
+    const startAuto = () => {
       stopAuto();
-      const idx = parseInt(dot.dataset.idx);
-      goTo(idx, idx > current ? 'next' : 'prev');
-      startAuto();
-    });
+      if (REDUCED_MOTION || document.hidden || !inView || hovering || touching) return;
+      timer = setInterval(next, 5000);
+    };
+    const kick = () => { stopAuto(); startAuto(); };   // reinicia el ciclo tras una accion manual
 
-    // Pause on hover
-    const carousel = el('hero-carousel');
-    if (carousel) {
-      carousel.addEventListener('mouseenter', stopAuto);
-      carousel.addEventListener('mouseleave', startAuto);
-    }
+    slides.forEach(s => s.classList.remove(...ANIM));
+    slides[0].classList.add('active');
+    dots.forEach((d, i) => d.classList.toggle('active', i === 0));
 
-    // Touch swipe
-    track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; stopAuto(); }, { passive: true });
-    track.addEventListener('touchend', e => {
+    const bNext = el('hero-next'), bPrev = el('hero-prev');
+    bNext && on(bNext, 'click', () => { next(); kick(); });
+    bPrev && on(bPrev, 'click', () => { prev(); kick(); });
+    dots.forEach(dot => on(dot, 'click', () => {
+      const idx = parseInt(dot.dataset.idx, 10);
+      goTo(idx, idx > current ? 'next' : 'prev'); kick();
+    }));
+
+    on(carousel, 'mouseenter', () => { hovering = true; stopAuto(); });
+    on(carousel, 'mouseleave', () => { hovering = false; startAuto(); });
+    on(track, 'touchstart', e => { startX = e.touches[0].clientX; touching = true; stopAuto(); }, { passive: true });
+    on(track, 'touchend', e => {
       const diff = startX - e.changedTouches[0].clientX;
+      touching = false;
       if (Math.abs(diff) > 50) { diff > 0 ? next() : prev(); }
       startAuto();
     }, { passive: true });
+    on(track, 'touchcancel', () => { touching = false; startAuto(); }, { passive: true });
 
+    // Fuera de pantalla o pestana oculta: pausa. Al volver: reanuda con un ciclo completo.
+    const io = new IntersectionObserver(es => { inView = es[0].isIntersecting; inView ? startAuto() : stopAuto(); }, { threshold: 0.15 });
+    io.observe(carousel);
+    on(document, 'visibilitychange', () => (document.hidden ? stopAuto() : startAuto()));
+
+    this._carCtl = { destroy: () => { stopAuto(); clearTimeout(cleanup); io.disconnect(); ac.abort(); } };
     startAuto();
+    HeroOrb.start();
   },
 
   async _loadAllColors() {
@@ -3827,6 +3848,178 @@ const Tilt3D = {
 //                        negativa (mínimo 0)
 //   • { passive: true }→ optimización de rendimiento en scroll
 // ============================================================
+// ============================================================
+// HERO ORB — gota de agua refractiva con Three.js (solo slide 1 del hero)
+// Se carga bajo demanda, se pausa fuera de pantalla / pestaña oculta /
+// otro slide y libera todo al desmontar la vista.
+// ============================================================
+const HeroOrb = {
+  _token: 0,
+  _active: null,
+
+  async start() {
+    this.dispose();
+    const token = ++this._token;
+    const slide = document.querySelector('.hero-slide-1');
+    const carousel = el('hero-carousel');
+    if (!slide || !carousel || REDUCED_MOTION || window.innerWidth < 700) return;   // fallback: SVG/CSS estatico
+    let THREE;
+    try { THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.min.js'); }
+    catch (e) { return; }
+    if (token !== this._token || !slide.isConnected) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hero-orb-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' }); }
+    catch (e) { return; }
+    slide.insertBefore(canvas, slide.firstChild);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 60);
+    camera.position.set(0, 0, 14);
+
+    const isDark = () => document.body.classList.contains('dark');
+    const PAL = {
+      light: { a: new THREE.Color(0x19c6f0), b: new THREE.Color(0x9be82a), core: new THREE.Color(0xdff6ff), add: false },
+      dark:  { a: new THREE.Color(0x2fd0ff), b: new THREE.Color(0x6df08a), core: new THREE.Color(0x0b2a5c), add: true },
+    };
+
+    const VS = `
+      uniform float uTime, uDisp; varying vec3 vN; varying vec3 vV; varying float vD;
+      // ruido simple 3D (suma de senos) para una deformacion organica barata
+      float field(vec3 p){ return sin(p.x*2.1+uTime*0.9)*sin(p.y*2.3-uTime*0.7)*sin(p.z*2.0+uTime*0.8); }
+      void main(){
+        float d = field(position)*uDisp + sin(position.y*3.0+uTime*1.3)*uDisp*0.35;
+        vec3 p = position + normal*d;
+        vD = d;
+        vec4 mv = modelViewMatrix * vec4(p,1.0);
+        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`;
+    const FS = `
+      uniform vec3 uA, uB, uCore; uniform float uTime, uAlpha; varying vec3 vN; varying vec3 vV; varying float vD;
+      void main(){
+        vec3 n = normalize(vN), v = normalize(vV);
+        float f = pow(1.0 - max(dot(n,v),0.0), 2.2);
+        vec3 L = normalize(vec3(-0.5,0.7,0.6));
+        float spec = pow(max(dot(reflect(-L,n),v),0.0), 55.0);
+        float spec2 = pow(max(dot(reflect(-normalize(vec3(0.6,-0.5,0.5)),n),v),0.0), 30.0)*0.35;
+        float t = clamp(0.5 + n.x*0.5 + n.y*0.25 + vD*2.0 + 0.15*sin(uTime*0.6), 0.0, 1.0);
+        vec3 rim = mix(uA, uB, t);
+        vec3 col = mix(uCore, rim, f*1.1) + rim*f*0.35 + vec3(spec + spec2);
+        gl_FragColor = vec4(col, clamp(uAlpha + f*0.62 + spec, 0.0, 1.0));
+      }`;
+    const mk = (alpha) => new THREE.ShaderMaterial({
+      vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false,
+      uniforms: { uTime: { value: 0 }, uDisp: { value: 0 }, uAlpha: { value: alpha }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uCore: { value: new THREE.Color() } },
+    });
+
+    const orbGeo = new THREE.IcosahedronGeometry(1.45, 5);
+    const orbMat = mk(0.16); orbMat.uniforms.uDisp.value = 0.09;
+    const orb = new THREE.Mesh(orbGeo, orbMat);
+    const group = new THREE.Group(); group.add(orb); scene.add(group);
+
+    const bubGeo = new THREE.SphereGeometry(1, 24, 24);
+    const bubs = Array.from({ length: 4 }, (_, i) => {
+      const m = new THREE.Mesh(bubGeo, mk(0.12));
+      m.userData = { r: 2.2 + i * 0.35, sp: 0.35 + i * 0.12, ph: i * 1.7, tilt: 0.5 + i * 0.35, s: 0.16 + (i % 2) * 0.1 };
+      m.scale.setScalar(m.userData.s);
+      group.add(m);
+      return m;
+    });
+    const mats = [orbMat, ...bubs.map(b => b.material)];
+
+    const applyPalette = () => {
+      const p = isDark() ? PAL.dark : PAL.light;
+      mats.forEach(m => {
+        m.uniforms.uA.value.copy(p.a); m.uniforms.uB.value.copy(p.b); m.uniforms.uCore.value.copy(p.core);
+        m.blending = p.add ? THREE.AdditiveBlending : THREE.NormalBlending; m.needsUpdate = true;
+      });
+    };
+    applyPalette();
+    const mo = new MutationObserver(applyPalette);
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    const resize = () => {
+      const w = slide.clientWidth || 1, h = slide.clientHeight || 1;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      // orbe en el tercio derecho, detras de la vitrina
+      const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect;
+      group.position.x = halfW * 0.7;
+      group.position.y = 0;
+      const sc = Math.min(1, (h / 300) * 0.8);
+      group.scale.setScalar(sc);
+    };
+    resize();
+    const ro = new ResizeObserver(resize); ro.observe(slide);
+
+    let tx = 0, ty = 0, cx = 0, cy = 0;
+    const onMove = e => {
+      const r = carousel.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    };
+    const onLeave = () => { tx = 0; ty = 0; };
+    carousel.addEventListener('mousemove', onMove, { passive: true });
+    carousel.addEventListener('mouseleave', onLeave);
+
+    let raf = 0, last = 0, t = 0;
+    const frame = now => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min((now - last) / 1000, 0.1); last = now; t += dt;
+      mats.forEach(m => { m.uniforms.uTime.value = t; });
+      cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
+      group.rotation.y = cx * 0.35; group.rotation.x = cy * 0.25;
+      group.position.y = Math.sin(t * 0.8) * 0.12;
+      orb.rotation.y = t * 0.15;
+      bubs.forEach(b => {
+        const u = b.userData, a = t * u.sp + u.ph;
+        b.position.set(Math.cos(a) * u.r, Math.sin(a) * u.r * Math.sin(u.tilt) * 0.7, Math.sin(a) * u.r * Math.cos(u.tilt));
+      });
+      renderer.render(scene, camera);
+    };
+
+    // Solo corre si: hero visible + pestana visible + slide 1 activo
+    let inView = true;
+    const shouldRun = () => inView && !document.hidden && slide.classList.contains('active');
+    const sync = () => {
+      const run = shouldRun();
+      if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+      else if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+      canvas.style.visibility = slide.classList.contains('active') ? 'visible' : 'hidden';
+    };
+    const io = new IntersectionObserver(es => { inView = es[0].isIntersecting; sync(); }, { threshold: 0.05 });
+    io.observe(carousel);
+    document.addEventListener('visibilitychange', sync);
+    carousel.addEventListener('hero:slide', sync);
+    sync();
+
+    this._active = {
+      dispose: () => {
+        if (raf) cancelAnimationFrame(raf); raf = 0;
+        io.disconnect(); ro.disconnect(); mo.disconnect();
+        document.removeEventListener('visibilitychange', sync);
+        carousel.removeEventListener('hero:slide', sync);
+        carousel.removeEventListener('mousemove', onMove);
+        carousel.removeEventListener('mouseleave', onLeave);
+        orbGeo.dispose(); bubGeo.dispose(); mats.forEach(m => m.dispose());
+        renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss();
+        canvas.remove();
+      },
+    };
+  },
+
+  dispose() {
+    this._token++;
+    if (this._active) { this._active.dispose(); this._active = null; }
+  },
+};
+
 const HeroParallax = {
   // Flag para evitar múltiples rAF simultáneos (throttle)
   _ticking: false,
@@ -3875,31 +4068,12 @@ const HeroParallax = {
     // scrolled: cuántos px se scrolleó dentro del hero
     // Cuando rect.top es 0 → scrolled = 0 (hero en su posición original)
     // Cuando rect.top es -200px → scrolled = 200 (se scrolleó 200px)
-    const scrolled = -rect.top;
-
-    // ratio: qué fracción del hero ya pasó (0 = sin scroll, 1 = hero completamente fuera)
+    const scrolled = Math.max(0, -rect.top);
     const ratio = scrolled / (hero.offsetHeight || 1);
-
-    // CAPA 1: texto del hero — se mueve a 28% de la velocidad de scroll
-    // Efecto: el texto parece "flotar" mientras el usuario baja.
-    // La opacidad se desvanece progresivamente: Math.max garantiza mínimo 0
-    document.querySelectorAll('.catalog-hero-content').forEach(el => {
-      el.style.transform = `translateY(${scrolled * 0.28}px)`;
-      el.style.opacity   = Math.max(0, 1 - ratio * 1.4);
-    });
-
-    // CAPA 2: SVG decorativo — se mueve a 14% de la velocidad
-    // Más lento que el texto → sensación de estar "más al fondo"
-    document.querySelectorAll('.catalog-hero-deco').forEach(el => {
-      el.style.transform = `translateY(${scrolled * 0.14}px)`;
-    });
-
-    // CAPA 3: track del carousel (fondo) — velocidad más lenta: 8%
-    // Es la capa "más lejana", se mueve poquísimo → máxima sensación de profundidad
-    const track = el('hero-track');
-    if (track) {
-      track.style.transform = `translateY(${scrolled * 0.08}px)`;
-    }
+    // Una sola escritura sobre el hero; el CSS reparte la velocidad de cada capa.
+    // Ya no se mueve .hero-track (dejaba huecos y chocaba con las animaciones de slide).
+    hero.style.setProperty('--hp', scrolled.toFixed(1));
+    hero.style.setProperty('--ho', Math.max(0, 1 - ratio * 1.4).toFixed(3));
   }
 };
 
