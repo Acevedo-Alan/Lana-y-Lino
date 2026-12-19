@@ -287,8 +287,12 @@ body.dark .cart-summary::after, body.dark .installments-card::after {
 }
 .review-stars { margin-left: 0; white-space: nowrap; }
 .review-product {
-  min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex;
+  min-width: 0; white-space: nowrap; overflow: hidden; display: flex; align-items: center; gap: 4px;
 }
+.review-product > i { flex: none; }
+.review-product-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-txt { font-style: normal; }
+body.dark .review-txt { color: #d6ebff; text-shadow: 0 1px 1px rgba(0,10,40,0.45); }
 
 /* ── Footer: Aero Dark Glass ─────────────────────────────── */
 #main-footer {
@@ -461,3 +465,24 @@ body.dark .gender-chip {
 /* ── Reserva de espacio para imagenes (evita CLS) ────────── */
 .feat-card-img { aspect-ratio: 1 / 1; }
 .cart-item-img, .fav-card-img { aspect-ratio: 1 / 1; object-fit: cover; }
+
+/* Lupa de la navbar (circulo colapsado en pantallas chicas), modo oscuro:
+   mismo brillo, contraste y peso que los demas botones circulares */
+@media (max-width: 900px) {
+  .search-wrap:not(:focus-within) { position: relative; border-radius: 50%; }
+  body.dark .search-wrap:not(:focus-within) {
+    background: linear-gradient(180deg, rgba(40,80,160,0.7) 0%, rgba(20,50,120,0.8) 50%, rgba(10,30,100,0.85) 100%);
+    border-color: rgba(80,150,255,0.3);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(100,160,255,0.2);
+  }
+  /* brillo superior, igual que .sku-icon-btn */
+  body.dark .search-wrap:not(:focus-within)::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.45), transparent);
+    border-radius: 50% 50% 0 0; pointer-events: none;
+  }
+  body.dark .search-wrap .sku-search { position: relative; z-index: 1; }
+  body.dark .search-wrap .sku-search > svg {
+    filter: drop-shadow(0 1px 1px rgba(0,35,95,0.55)) drop-shadow(0 0 2px rgba(255,255,255,0.6));
+  }
+}

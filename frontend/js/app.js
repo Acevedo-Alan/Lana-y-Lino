@@ -1268,7 +1268,7 @@ const Catalog = {
                     </div>
                     <div>
                       <div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
-                      <div class="review-product"><i class="ph ph-tag"></i> ${r.cat}</div>
+                      <div class="review-product" title="${r.cat}"><i class="ph ph-tag"></i><span class="review-product-name">${r.cat}</span></div>
                     </div>
                   </div>
                 </div>`).join('')}

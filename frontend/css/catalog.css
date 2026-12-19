@@ -1951,24 +1951,10 @@ body.dark .feat-arrow {
   position: relative;
 }
 
-/* Fade edges */
-.reviews-scroll-wrap::before,
-.reviews-scroll-wrap::after {
-  content: '';
-  position: absolute;
-  top: 0; bottom: 0;
-  width: 60px;
-  pointer-events: none;
-  z-index: 2;
-}
-.reviews-scroll-wrap::before {
-  left: 0;
-  background: linear-gradient(90deg, var(--bg-body, #d4f0ff), transparent);
-}
-.reviews-scroll-wrap::after {
-  right: 0;
-  background: linear-gradient(270deg, var(--bg-body, #d4f0ff), transparent);
-}
+/* Fundido lateral con mascara: las tarjetas se funden con transparencia real
+   (sin overlays de color que oscurezcan o recorten en forma rectangular). */
+.reviews-scroll-wrap { --fade: 32px; }
+@media (max-width: 700px) { .reviews-scroll-wrap { --fade: 14px; } }
 
 /* Scroll arrows */
 .reviews-arrow {
@@ -2014,6 +2000,8 @@ body.dark .reviews-arrow {
   padding: 8px 6px 16px;
   scroll-snap-type: x mandatory;
   cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
 }
 .reviews-track:active { cursor: grabbing; }
 .reviews-track::-webkit-scrollbar { display: none; }
@@ -2058,7 +2046,7 @@ body.dark .reviews-arrow {
   font-size: 0.85rem;
   color: var(--text-secondary);
   line-height: 1.6;
-  font-style: italic;
+  font-style: normal;
 }
 
 .review-card-bottom {
